@@ -12,7 +12,9 @@ h1{font-size:1.9rem;color:var(--ambar)}
 #lista{display:grid;gap:1.8rem;margin:1rem 0 1.6rem}
 .cab{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.4rem}
 .cab b{font:400 2rem/1 Lilita;letter-spacing:.06em}
-.cab button{margin-left:auto;padding:.3rem .8rem;font-size:.95rem}
+.cab{flex-wrap:wrap}.cab div{margin-left:auto;display:flex;gap:.4rem}.cab button{padding:.3rem .8rem;font-size:.95rem}
+#pon{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;background:none;padding:0;margin-top:1.4rem}
+#pon label{font-weight:600}#pon input{display:block;width:9rem;margin-top:.3rem;padding:.4rem .7rem;font-size:1.3rem;border:2px solid #5163ad;border-radius:.6rem;background:var(--fondo)}
 #lista .casilla{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;user-select:none}
 #lista .casilla[aria-pressed=true]{background:#ffc23d}
 #lista .casilla[aria-pressed=true]::after{content:"";position:absolute;width:82%;aspect-ratio:1;border-radius:50%;border:.7cqw solid #d9271c;background:rgba(255,90,79,.35)}
@@ -32,6 +34,7 @@ h1{font-size:1.9rem;color:var(--ambar)}
   <button id="borrar" type="button">Quitar las marcas</button>
   <button id="deshacer" type="button" hidden>Deshacer</button>
 </div>
+<form id="pon" autocomplete="off"><label>¿Tienes un número de serie?<input id="serieMia" inputmode="numeric" maxlength="6"></label><button type="submit">Poner ese cartón</button></form>
 <script src="logica.js?v=1.1"></script>
 <script>
 const $ = id => document.getElementById(id), CLAVE = "bingo.cartones", MAX = 6;
@@ -39,16 +42,16 @@ let e; try { e = JSON.parse(localStorage.getItem(CLAVE)); } catch {}
 if (!Array.isArray(e?.series)) e = { series: [], marcas: {} };
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch {} };
 const nueva = () => { let s; do s = Logica.azar(999999) + 1; while (e.series.includes(s)); return s; };
-function entra() { // enlace con número de serie: ese cartón pasa a ser el primero
-  const s = Logica.serie(location.hash.slice(1));
+function entra(ev, escrita) { // número de serie del enlace o escrito a mano: ese cartón pasa a ser el primero
+  const s = escrita ?? Logica.serie(location.hash.slice(1));
   let lleno = false;
   if (s && !e.series.includes(s)) { if (e.series.length < MAX) e.series.unshift(s); else lleno = true; }
   if (!e.series.length) e.series = [nueva()];
   guarda(); pinta();
-  if (lleno) $("hecho").textContent = `Ya tienes ${MAX} cartones. Quita uno y vuelve a abrir el enlace para añadir el ${Logica.escribeSerie(s)}.`;
+  if (lleno) $("hecho").textContent = `Ya tienes ${MAX} cartones. Quita uno y vuelve a intentarlo para añadir el ${Logica.escribeSerie(s)}.`;
 }
 function pinta() {
-  $("lista").innerHTML = e.series.map(s => `<section data-s="${s}"><div class="cab"><span>Serie</span><b>${Logica.escribeSerie(s)}</b>${e.series.length > 1 ? `<button type="button" data-quita>Quitar cartón</button>` : ""}</div>
+  $("lista").innerHTML = e.series.map(s => `<section data-s="${s}"><div class="cab"><span>Serie</span><b>${Logica.escribeSerie(s)}</b><div><button type="button" data-cambia aria-label="Cambiar el cartón ${Logica.escribeSerie(s)} por otro">Cambiar</button>${e.series.length > 1 ? `<button type="button" data-quita aria-label="Quitar el cartón ${Logica.escribeSerie(s)}">Quitar</button>` : ""}</div></div>
     <div class="carton">${Logica.carton(s).flat().map(n => n ? `<button type="button" class="casilla" value="${n}">${n}</button>` : `<span class="hueco"></span>`).join("")}</div><p class="canta" role="status"></p></section>`).join("");
   document.querySelectorAll("#lista section").forEach(marca);
   $("otro").disabled = e.series.length >= MAX;
@@ -64,6 +67,11 @@ $("lista").addEventListener("click", ev => {
   if ("quita" in ev.target.dataset) {
     history.replaceState(null, "", location.pathname);
     return cambia(`Cartón ${Logica.escribeSerie(s)} quitado. Abajo puedes deshacerlo.`, () => { e.series = e.series.filter(x => x !== s); delete e.marcas[s]; });
+  }
+  if ("cambia" in ev.target.dataset) {
+    history.replaceState(null, "", location.pathname);
+    const otra = nueva();
+    return cambia(`Cartón ${Logica.escribeSerie(s)} cambiado por el ${Logica.escribeSerie(otra)}. Abajo puedes deshacerlo.`, () => { e.series[e.series.indexOf(s)] = otra; delete e.marcas[s]; });
   }
   const n = +ev.target.value; if (!n) return;
   const m = e.marcas[s] ?? []; e.marcas[s] = m.includes(n) ? m.filter(x => x !== n) : [...m, n];
@@ -81,6 +89,15 @@ $("borrar").onclick = () => cambia("Marcas quitadas. ¡Suerte en la siguiente! S
 $("deshacer").onclick = () => { e = JSON.parse(antes); olvida(); guarda(); pinta(); $("hecho").textContent = "Todo como estaba."; };
 const despierta = async () => { try { await navigator.wakeLock?.request("screen"); } catch {} };
 addEventListener("click", despierta, { once: true }); document.addEventListener("visibilitychange", () => { if (!document.hidden) despierta(); });
+$("pon").addEventListener("submit", ev => {
+  ev.preventDefault(); const s = Logica.serie($("serieMia").value);
+  olvida();
+  if (!s) { $("hecho").textContent = "El número de serie va del 1 al 999999."; return scrollTo(0, 0); }
+  history.replaceState(null, "", location.pathname); $("serieMia").value = ""; $("serieMia").blur();
+  const ya = e.series.includes(s); entra(null, s);
+  if (ya) $("hecho").textContent = `El ${Logica.escribeSerie(s)} ya lo tienes.`;
+  scrollTo(0, 0);
+});
 addEventListener("hashchange", entra); entra();
 </script>
 </body>
