@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El bingo de Navidad</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='13' y='1' width='6' height='6' rx='1' fill='%23ffc23d'/><circle cx='16' cy='18' r='13' fill='%23ff5a4f'/></svg>">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="nieve" aria-hidden="true"></div>
+<svg id="pueblo" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path fill="#121b41" d="M-20 200V118l65-26 65 26V200zM110 200V98l45-32 45 32V200zM200 200V123l60-38 60 38V200zM320 200V90l50-26 50 26V200zM420 200V116l65-32 65 32V200zM550 200V102l45-38 45 38V200zM900 200V112l60-26 60 26V200zM1020 200V88l45-32 45 32V200zM1110 200V118l65-38 65 38V200zM1240 200V96l50-26 50 26V200zM1340 200V120l60-32 60 32V200zM1460 200V104l80-38 80 38V200zM640 200V112l130-34 130 34V200zM655 200V62h70V200zM648 62l42-46 42 46zM687 0h6v18h-6zM681 4h18v5h-18z"/>
+  <path fill="#ffc23d" d="M13 134h12v17h-12zM65 134h12v17h-12zM149 114h12v17h-12zM230 139h12v17h-12zM278 139h12v17h-12zM364 106h12v17h-12zM453 132h12v17h-12zM505 132h12v17h-12zM589 118h12v17h-12zM930 128h12v17h-12zM978 128h12v17h-12zM1059 104h12v17h-12zM1143 134h12v17h-12zM1195 134h12v17h-12zM1284 112h12v17h-12zM1370 136h12v17h-12zM1418 136h12v17h-12zM1534 120h12v17h-12zM680 96v-13a10 10 0 0 1 20 0v13zM800 132a11 11 0 0 1 22 0v20h-22zM848 132a11 11 0 0 1 22 0v20h-22z"/>
+  <path fill="#e9effd" d="M0 200v-26q120-24 260-8t300-4 300 2 280-4 260 6 200-6v40z"/>
+</svg>
+
+<!-- Preparar la partida -->
+<main id="inicio" class="pantalla">
+  <header class="rotulo"><h1>El bingo de Navidad</h1><p>Noventa bolas, un locutor con mucho cuento y el turrón encima de la mesa.</p></header>
+  <form id="formulario" autocomplete="off">
+    <div class="campos">
+      <label>Precio del cartón (€)<input id="precio" inputmode="decimal" value="1,00"></label>
+      <label>Cartones vendidos<input id="vendidos" inputmode="numeric" value="20"></label>
+    </div>
+    <label class="interruptor"><input type="checkbox" id="conLinea" checked><span></span>Se juega línea en esta partida</label>
+    <div class="campos">
+      <label id="etqLinea">Para la línea (%)<input id="pctLinea" inputmode="numeric" value="10"></label>
+      <label>Para el bingo (%)<input id="pctBingo" inputmode="numeric" value="90"></label>
+    </div>
+    <div id="reparto" aria-live="polite"></div>
+    <p id="error" role="alert"></p>
+    <div class="botones">
+      <button class="principal" type="submit">Empezar partida</button>
+      <button type="button" data-accion="ajustes">Ajustes del locutor</button>
+      <button type="button" id="continuar" hidden>Continuar la partida a medias</button>
+    </div>
+  </form>
+</main>
+
+<!-- Partida -->
+<main id="juego" class="pantalla" hidden>
+  <header id="cabecera">
+    <h1>El bingo de Navidad</h1>
+    <div class="premio" id="cajaLinea"><span>Línea</span><b id="pLinea"></b><button id="quitarLinea" type="button"></button></div>
+    <div class="premio"><span>Bingo</span><b id="pBingo"></b></div>
+    <div class="premio"><span>Bolas</span><b><i id="cuenta">0</i> de 90</b></div>
+  </header>
+  <section id="lado">
+    <div id="colgante"><div id="bola"><span id="numero">¡Ya!</span></div></div>
+    <p id="cifras"></p>
+    <p id="chiste" aria-live="polite"></p>
+    <div id="ultimas" aria-label="Bolas anteriores"></div>
+  </section>
+  <section id="tablero" aria-label="Números cantados"></section>
+  <footer id="mandos">
+    <button class="cantar" data-accion="linea" id="btnLinea"><kbd>L</kbd>Línea</button>
+    <button class="cantar" data-accion="bingo"><kbd>B</kbd>Bingo</button>
+    <button data-accion="pausa" id="btnPausa"><kbd>Espacio</kbd><span>Pausa</span></button>
+    <button data-accion="repetir"><kbd>R</kbd>Repetir</button>
+    <button data-accion="siguiente"><kbd>N</kbd>Siguiente</button>
+    <label id="velocidad"><span>Velocidad: <b id="textoVel"></b></span><input type="range" id="vel" min="1" max="10" step="1"><small><kbd>−</kbd> <kbd>+</kbd></small></label>
+    <button data-accion="ajustes"><kbd>A</kbd>Ajustes</button>
+    <button data-accion="terminar">Terminar</button>
+  </footer>
+</main>
+
+<!-- Comprobar línea o bingo -->
+<dialog id="comprobar">
+  <h2 id="tituloComp"></h2>
+  <div id="meter">
+    <p id="ayudaComp"></p>
+    <div id="fichas"></div>
+    <input id="entrada" inputmode="numeric" aria-label="Número del cartón" maxlength="3">
+    <p id="avisoComp" role="alert"></p>
+    <div id="teclado"></div>
+    <div class="botones">
+      <button class="principal" id="btnComprobar" type="button">Comprobar</button>
+      <button id="btnFalsa" type="button">Falsa alarma, seguimos</button>
+    </div>
+  </div>
+  <div id="veredicto" hidden>
+    <div id="fichasV"></div>
+    <p id="textoV"></p>
+    <p id="premioV"></p>
+    <div class="botones">
+      <button class="principal" id="btnSeguir" type="button"></button>
+      <button id="btnOtro" type="button">Comprobar otro cartón</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Ajustes -->
+<dialog id="ajustes">
+  <h2>Ajustes del locutor</h2>
+  <div class="fila"><span>Voz</span><div class="opciones" data-cfg="voz"><button value="el">Locutor</button><button value="ella">Locutora</button></div></div>
+  <div class="fila"><span>Chascarrillos</span><div class="opciones" data-cfg="humor"><button value="siempre">En cada bola</button><button value="ratos">A ratos</button><button value="nunca">Ninguno</button></div></div>
+  <div class="fila"><span>Ritmo al hablar</span><div class="opciones" data-cfg="ritmo"><button value="0.85">Pausado</button><button value="1">Normal</button><button value="1.15">Ligero</button></div></div>
+  <div class="fila"><span>Campanillas y villancicos</span><div class="opciones" data-cfg="musica"><button value="si">Sí</button><button value="no">No</button></div></div>
+  <div class="fila"><span>Nieve cayendo</span><div class="opciones" data-cfg="nieve"><button value="si">Sí</button><button value="no">No</button></div></div>
+  <h3>Números que se repiten cifra a cifra</h3>
+  <p>Los marcados se cantan como «sesenta y seis, seis, seis». Pulsa un número para marcarlo o quitarlo.</p>
+  <div class="opciones" id="modelos"><button value="6070">Solo 60 y 70</button><button value="todos">Todos</button><button value="ninguno">Ninguno</button></div>
+  <div id="rejilla"></div>
+  <div class="botones"><button class="principal" id="cerrarAj" type="button">Listo</button><button id="probar" type="button">Probar la voz</button></div>
+</dialog>
+
+<dialog id="confirmar"><h2>¿Terminar esta partida?</h2><p>Se borran las bolas cantadas y vuelves a la pantalla de inicio.</p>
+  <div class="botones"><button class="principal" id="siTerminar" type="button">Terminar partida</button><button id="noTerminar" type="button">Volver al juego</button></div></dialog>
+
+<div id="aviso" role="status"></div>
+<div id="confeti" aria-hidden="true"></div>
+<script src="logica.js"></script>
+<script src="chistes.js"></script>
+<script src="sonido.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

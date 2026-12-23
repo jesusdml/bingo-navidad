@@ -1,0 +1,7 @@
+# Para el zip de Releases: usa el ejecutable ya compilado y no descarga nada.
+FROM scratch
+COPY bingo /bingo
+ENV BINGO_ADDR=0.0.0.0:8025
+EXPOSE 8025
+USER 65534:65534
+ENTRYPOINT ["/bingo"]
