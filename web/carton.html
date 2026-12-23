@@ -9,95 +9,159 @@
 <style>
 body{padding:1rem .7rem 3rem;max-width:62rem;margin:auto}
 h1{font-size:1.9rem;color:var(--ambar)}
-#lista{display:grid;gap:1.8rem;margin:1rem 0 1.6rem}
-.cab{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.4rem}
+#hecho{margin-top:.6rem;font-weight:700;color:var(--ambar)}
+#hecho button{margin-left:.6rem;padding:.25rem .8rem;color:var(--crema)}
+/* Portada */
+#elegir{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-top:1.2rem}
+#elegir section{background:var(--fondo);border-radius:1.1rem;padding:1.2rem}
+#elegir h2{font-size:1.7rem;margin-bottom:.4rem}
+#cuantos{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:.9rem}
+#cuantos button{font:400 1.7rem/1 Lilita;padding:.7rem 0;background:var(--crema);color:var(--tinta);border-color:var(--crema)}
+#deSeis{margin-top:.9rem;width:100%;padding:.9rem;font-size:1.1rem}
+#pon{display:flex;gap:.6rem;background:none;padding:0;margin-top:.9rem}
+#pon input{flex:1;min-width:0;padding:.5rem .7rem;font-size:1.3rem;border:2px solid #5163ad;border-radius:.6rem;background:var(--noche)}
+#volver{margin-top:1.2rem}
+/* Cartones */
+#lista{display:grid;gap:1.4rem;margin:1rem 0 1.4rem}
+.cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem;margin-bottom:.4rem}
 .cab b{font:400 2rem/1 Lilita;letter-spacing:.06em}
-.cab{flex-wrap:wrap}.cab div{margin-left:auto;display:flex;gap:.4rem}.cab button{padding:.3rem .8rem;font-size:.95rem}
-#pon{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;background:none;padding:0;margin-top:1.4rem}
-#pon label{font-weight:600}#pon input{display:block;width:9rem;margin-top:.3rem;padding:.4rem .7rem;font-size:1.3rem;border:2px solid #5163ad;border-radius:.6rem;background:var(--fondo)}
-#lista .casilla{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;user-select:none}
+.cab div{margin-left:auto;display:flex;gap:.4rem}.cab button{padding:.3rem .8rem;font-size:.95rem}
+#lista .casilla{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;user-select:none;-webkit-user-select:none}
 #lista .casilla[aria-pressed=true]{background:#ffc23d}
 #lista .casilla[aria-pressed=true]::after{content:"";position:absolute;width:82%;aspect-ratio:1;border-radius:50%;border:.7cqw solid #d9271c;background:rgba(255,90,79,.35)}
-.canta{min-height:1.5em;margin-top:.5rem;font-weight:700;color:var(--ambar);font-size:1.15rem}
+.canta{margin-top:.5rem;font-weight:700;color:var(--ambar);font-size:1.15rem}
+.canta:empty{display:none}
 .botones{margin-top:0}
+#fin{width:min(30rem,94vw)}
+#fin .botones{flex-direction:column;margin-top:1.2rem}#fin button{padding:.8rem 1rem}
 </style>
 </head>
 <body>
 <h1>El bingo de Navidad</h1>
-<p>Toca cada número cuando lo cante el locutor. Si cantas, di tu número de serie.</p>
-<p id="hecho" role="status" style="margin-top:.6rem;font-weight:700;color:var(--ambar)"></p>
-<div id="lista"></div>
-<p style="margin-bottom:1rem">Puedes jugar con hasta seis cartones sueltos o con una serie. La serie son seis cartones que llevan entre todos los 90 números: en cada bola tachas uno seguro.</p>
-<div class="botones">
-  <button class="principal" id="otro" type="button">Añadir otro cartón</button>
-  <button id="seis" type="button">Jugar con una serie de 6</button>
-  <button id="borrar" type="button">Quitar las marcas</button>
-  <button id="deshacer" type="button" hidden>Deshacer</button>
-</div>
-<form id="pon" autocomplete="off"><label>¿Tienes un número de serie?<input id="serieMia" inputmode="numeric" maxlength="6"></label><button type="submit">Poner ese cartón</button></form>
+<p id="hecho" role="status"></p>
+
+<main id="portada" hidden>
+  <p>¿Con qué cartones quieres jugar?</p>
+  <div id="elegir">
+    <section><h2>Cartones al azar</h2><p>Elige cuántos quieres llevar.</p>
+      <div id="cuantos"><button type="button" value="1" aria-label="Un cartón">1</button><button type="button" value="2" aria-label="Dos cartones">2</button><button type="button" value="3" aria-label="Tres cartones">3</button><button type="button" value="4" aria-label="Cuatro cartones">4</button><button type="button" value="5" aria-label="Cinco cartones">5</button><button type="button" value="6" aria-label="Seis cartones">6</button></div></section>
+    <section><h2>Una serie</h2><p>Seis cartones que llevan entre todos los 90 números: en cada bola tachas uno.</p>
+      <button type="button" class="principal" id="deSeis">Quiero la serie</button></section>
+    <section><h2>Uno que ya tengo</h2><p>Escribe el número de serie de tu cartón.</p>
+      <form id="pon" autocomplete="off"><input id="serieMia" inputmode="numeric" maxlength="6" aria-label="Número de serie"><button type="submit">Abrir</button></form></section>
+  </div>
+  <button type="button" id="volver">Volver a mis cartones</button>
+</main>
+
+<main id="mesa" hidden>
+  <p>Toca cada número cuando lo cante el locutor. Si cantas, di tu número de serie.</p>
+  <div id="lista"></div>
+  <div class="botones">
+    <button class="principal" id="acabada" type="button">Terminó la partida</button>
+    <button id="otros" type="button">Elegir otros cartones</button>
+  </div>
+</main>
+
+<dialog id="fin"><h2>Terminó la partida</h2><p id="finTexto"></p>
+  <div class="botones">
+    <button class="principal" id="limpiar" type="button">Limpiar y me los quedo</button>
+    <button id="cambiar" type="button">Cambiar de cartones</button>
+    <button id="seguir" type="button">Todavía no, sigo jugando</button>
+  </div></dialog>
+
 <script src="logica.js?v=1.1"></script>
 <script>
-const $ = id => document.getElementById(id), CLAVE = "bingo.cartones", MAX = 6;
+const $ = id => document.getElementById(id), CLAVE = "bingo.cartones", MAX = 6, escribe = Logica.escribeSerie;
 let e; try { e = JSON.parse(localStorage.getItem(CLAVE)); } catch {}
 if (!Array.isArray(e?.series)) e = { series: [], marcas: {} };
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch {} };
 const nueva = () => { let s; do s = Logica.azar(999999) + 1; while (e.series.includes(s)); return s; };
-function entra(ev, escrita) { // número de serie del enlace o escrito a mano: ese cartón pasa a ser el primero
-  const s = escrita ?? Logica.serie(location.hash.slice(1));
-  let lleno = false;
-  if (s && !e.series.includes(s)) { if (e.series.length < MAX) e.series.unshift(s); else lleno = true; }
-  if (!e.series.length) e.series = [nueva()];
-  guarda(); pinta();
-  if (lleno) $("hecho").textContent = `Ya tienes ${MAX} cartones. Quita uno y vuelve a intentarlo para añadir el ${Logica.escribeSerie(s)}.`;
+const sinEnlace = () => history.replaceState(null, "", location.pathname);
+
+/* Lo que cambia o borra algo se puede deshacer, por si se pulsa sin querer en plena partida */
+let antes = null;
+function di(texto = "", conDeshacer = false) {
+  $("hecho").textContent = texto;
+  if (!conDeshacer) return void (antes = null);
+  const b = document.createElement("button"); b.type = "button"; b.textContent = "Deshacer";
+  b.onclick = () => { e = JSON.parse(antes); guarda(); pinta(); di("Todo como estaba."); };
+  $("hecho").append(b);
 }
+function cambia(texto, fn) {
+  const habia = e.series.length > 0, copia = JSON.stringify(e);
+  fn(); sinEnlace(); guarda(); pinta(); antes = copia; di(texto, habia); scrollTo(0, 0);
+}
+
+/* Portada */
+function portada() { di(); $("mesa").hidden = true; $("portada").hidden = false; $("volver").hidden = !e.series.length; scrollTo(0, 0); }
+$("cuantos").addEventListener("click", ev => {
+  const q = +ev.target.value; if (!q) return;
+  cambia(q === 1 ? "Aquí tienes tu cartón. ¡Suerte!" : `Aquí tienes tus ${q} cartones. ¡Suerte!`, () => { const v = e.series; e = { series: [], marcas: {} };
+    while (e.series.length < q) { const s = nueva(); if (!v.includes(s)) e.series.push(s); } });
+});
+$("deSeis").onclick = () => cambia("Aquí tienes tu serie: los 90 números en seis cartones. ¡Suerte!", () => {
+  const ini = Logica.azar(166666) * 6 + 1; e = { series: [0, 1, 2, 3, 4, 5].map(i => ini + i), marcas: {} };
+});
+$("pon").addEventListener("submit", ev => {
+  ev.preventDefault(); const s = Logica.serie($("serieMia").value);
+  if (!s) return di("El número de serie va del 1 al 999999.");
+  $("serieMia").value = ""; $("serieMia").blur();
+  abre(s);
+});
+$("volver").onclick = () => { pinta(); di(); };
+
+/* Abrir un cartón concreto, por enlace o escrito: se suma a los que ya hay */
+function abre(s) {
+  if (e.series.includes(s)) { pinta(); return di(`El ${escribe(s)} ya lo tienes.`); }
+  if (e.series.length >= MAX) { pinta(); return di(`Ya tienes ${MAX} cartones, el máximo. Quita uno antes de poner el ${escribe(s)}.`); }
+  e.series.unshift(s); guarda(); pinta(); di(); scrollTo(0, 0);
+}
+
+/* Mesa */
+const jugando = () => e.series.some(s => e.marcas[s]?.length);
 function pinta() {
-  $("lista").innerHTML = e.series.map(s => `<section data-s="${s}"><div class="cab"><span>Serie</span><b>${Logica.escribeSerie(s)}</b><div><button type="button" data-cambia aria-label="Cambiar el cartón ${Logica.escribeSerie(s)} por otro">Cambiar</button>${e.series.length > 1 ? `<button type="button" data-quita aria-label="Quitar el cartón ${Logica.escribeSerie(s)}">Quitar</button>` : ""}</div></div>
+  if (!e.series.length) return portada();
+  $("portada").hidden = true; $("mesa").hidden = false;
+  $("lista").innerHTML = e.series.map(s => `<section data-s="${s}"><div class="cab"><span>Serie</span><b>${escribe(s)}</b><div class="antes"><button type="button" data-cambia aria-label="Cambiar el cartón ${escribe(s)} por otro">Cambiar</button>${e.series.length > 1 ? `<button type="button" data-quita aria-label="Quitar el cartón ${escribe(s)}">Quitar</button>` : ""}</div></div>
     <div class="carton">${Logica.carton(s).flat().map(n => n ? `<button type="button" class="casilla" value="${n}">${n}</button>` : `<span class="hueco"></span>`).join("")}</div><p class="canta" role="status"></p></section>`).join("");
-  document.querySelectorAll("#lista section").forEach(marca);
-  $("otro").disabled = e.series.length >= MAX;
-  $("otro").textContent = e.series.length >= MAX ? `Tienes ${MAX} cartones, el máximo` : `Añadir otro cartón (llevas ${e.series.length} de ${MAX})`;
+  document.querySelectorAll("#lista section").forEach(marca); botones();
 }
+// Con la partida empezada se esconden los botones de cambiar, para no tocarlos al tachar
+function botones() { const j = jugando(); document.querySelectorAll(".antes").forEach(d => d.hidden = j); $("acabada").hidden = !j; $("otros").hidden = j; }
 function marca(sec) {
   const s = +sec.dataset.s, m = e.marcas[s] ?? [], filas = Logica.carton(s).map(f => f.filter(Boolean).every(n => m.includes(n)));
   sec.querySelectorAll(".casilla").forEach(b => b.setAttribute("aria-pressed", m.includes(+b.value)));
-  sec.querySelector(".canta").textContent = filas.every(Boolean) ? `¡Bingo! Cántalo y di tu serie: ${Logica.escribeSerie(s)}` : filas.some(Boolean) ? `Tienes línea. Si no la han cantado, di tu serie: ${Logica.escribeSerie(s)}` : "";
+  sec.querySelector(".canta").textContent = filas.every(Boolean) ? `¡Bingo! Cántalo y di tu serie: ${escribe(s)}` : filas.some(Boolean) ? `Tienes línea. Si no la han cantado, di tu serie: ${escribe(s)}` : "";
 }
 $("lista").addEventListener("click", ev => {
   const sec = ev.target.closest("section"); if (!sec) return; const s = +sec.dataset.s;
-  if ("quita" in ev.target.dataset) {
-    history.replaceState(null, "", location.pathname);
-    return cambia(`Cartón ${Logica.escribeSerie(s)} quitado. Abajo puedes deshacerlo.`, () => { e.series = e.series.filter(x => x !== s); delete e.marcas[s]; });
-  }
+  if ("quita" in ev.target.dataset) return cambia(`Cartón ${escribe(s)} quitado.`, () => { e.series = e.series.filter(x => x !== s); delete e.marcas[s]; });
   if ("cambia" in ev.target.dataset) {
-    history.replaceState(null, "", location.pathname);
-    const otra = nueva();
-    return cambia(`Cartón ${Logica.escribeSerie(s)} cambiado por el ${Logica.escribeSerie(otra)}. Abajo puedes deshacerlo.`, () => { e.series[e.series.indexOf(s)] = otra; delete e.marcas[s]; });
+    const otra = nueva(), i = e.series.indexOf(s), y = scrollY;
+    cambia(`Cartón ${escribe(s)} cambiado por el ${escribe(otra)}.`, () => { e.series[i] = otra; delete e.marcas[s]; });
+    return scrollTo(0, y); // sin moverse, para poder seguir cambiando
   }
   const n = +ev.target.value; if (!n) return;
   const m = e.marcas[s] ?? []; e.marcas[s] = m.includes(n) ? m.filter(x => x !== n) : [...m, n];
-  olvida(); guarda(); marca(sec);
+  if ($("hecho").textContent) { const h = $("hecho").offsetHeight; di(); scrollBy(0, $("hecho").offsetHeight - h); } // que no salte la página al quitar el aviso
+  guarda(); marca(sec); botones();
 });
-$("otro").onclick = () => { olvida(); e.series.push(nueva()); guarda(); pinta(); $("lista").lastElementChild.scrollIntoView({ block: "center" }); };
-// Lo que borra algo se puede deshacer, por si se pulsa sin querer en plena partida
-let antes = null;
-const olvida = () => { antes = null; $("deshacer").hidden = true; $("hecho").textContent = ""; };
-function cambia(texto, fn) { const copia = JSON.stringify(e); fn(); guarda(); pinta(); antes = copia; $("deshacer").hidden = false; $("hecho").textContent = texto; scrollTo(0, 0); }
-$("seis").onclick = () => cambia("Aquí tienes tu serie: seis cartones con los 90 números. Los de antes se han quitado; abajo puedes deshacerlo.", () => {
-  const ini = Logica.azar(166666) * 6 + 1; e = { series: [0, 1, 2, 3, 4, 5].map(i => ini + i), marcas: {} }; history.replaceState(null, "", location.pathname);
-});
-$("borrar").onclick = () => cambia("Marcas quitadas. ¡Suerte en la siguiente! Si ha sido sin querer, abajo puedes deshacerlo.", () => { e.marcas = {}; });
-$("deshacer").onclick = () => { e = JSON.parse(antes); olvida(); guarda(); pinta(); $("hecho").textContent = "Todo como estaba."; };
-const despierta = async () => { try { await navigator.wakeLock?.request("screen"); } catch {} };
+
+/* Fin de partida */
+$("acabada").onclick = () => {
+  const uno = e.series.length === 1;
+  $("finTexto").textContent = uno ? "¿Qué hacemos con tu cartón para la siguiente?" : `¿Qué hacemos con tus ${e.series.length} cartones para la siguiente?`;
+  $("limpiar").textContent = uno ? "Limpiar y me lo quedo" : "Limpiar y me los quedo"; $("cambiar").textContent = uno ? "Cambiar de cartón" : "Cambiar de cartones";
+  $("fin").showModal();
+};
+$("limpiar").onclick = () => { $("fin").close(); cambia("Limpio y listo para la siguiente. ¡Suerte!", () => { e.marcas = {}; }); };
+$("cambiar").onclick = () => { $("fin").close(); portada(); };
+$("seguir").onclick = () => $("fin").close();
+$("otros").onclick = portada;
+
+const despierta = async () => { try { await navigator.wakeLock?.request("screen"); } catch {} }; // que no se apague la pantalla
 addEventListener("click", despierta, { once: true }); document.addEventListener("visibilitychange", () => { if (!document.hidden) despierta(); });
-$("pon").addEventListener("submit", ev => {
-  ev.preventDefault(); const s = Logica.serie($("serieMia").value);
-  olvida();
-  if (!s) { $("hecho").textContent = "El número de serie va del 1 al 999999."; return scrollTo(0, 0); }
-  history.replaceState(null, "", location.pathname); $("serieMia").value = ""; $("serieMia").blur();
-  const ya = e.series.includes(s); entra(null, s);
-  if (ya) $("hecho").textContent = `El ${Logica.escribeSerie(s)} ya lo tienes.`;
-  scrollTo(0, 0);
-});
+function entra() { const s = Logica.serie(location.hash.slice(1)); if (s && !e.series.includes(s)) abre(s); else pinta(); }
 addEventListener("hashchange", entra); entra();
 </script>
 </body>

@@ -20,7 +20,7 @@ Bingo español de 90 bolas con un locutor que canta los números en voz alta. Pa
 
 ## Cartones con número de serie
 
-- **En el móvil:** [jesusdml.github.io/bingo-navidad/carton](https://jesusdml.github.io/bingo-navidad/carton) da un cartón al azar para ir tachando con el dedo. Se puede jugar con hasta seis, sueltos o en serie. El botón «Cartones» del bingo enseña un código QR para que lo abra toda la mesa.
+- **En el móvil:** [jesusdml.github.io/bingo-navidad/carton](https://jesusdml.github.io/bingo-navidad/carton) deja elegir de uno a seis cartones al azar o una serie, para ir tachando con el dedo. Al terminar la partida se limpian o se cambian. El botón «Cartones» del bingo enseña un código QR para que lo abra toda la mesa.
 - **Un cartón concreto:** se añade el número de serie a la dirección, como en [/carton334848](https://jesusdml.github.io/bingo-navidad/carton334848).
 - **En papel:** «Cartones» y luego «Preparar cartones», sueltos (cuatro por hoja) o en series de seis (una por hoja).
 - **Para comprobar:** quien canta dice su número de serie. Se teclea y el bingo enseña el cartón con lo que ha salido.
