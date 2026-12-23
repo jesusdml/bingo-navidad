@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi cartón de bingo</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='13' y='1' width='6' height='6' rx='1' fill='%23ffc23d'/><circle cx='16' cy='18' r='13' fill='%23ff5a4f'/></svg>">
-<link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="carton.css">
+<link rel="stylesheet" href="estilo.css?v=1.1"><link rel="stylesheet" href="carton.css?v=1.1">
 <style>
 body{padding:1rem .7rem 3rem;max-width:62rem;margin:auto}
 h1{font-size:1.9rem;color:var(--ambar)}
@@ -32,7 +32,7 @@ h1{font-size:1.9rem;color:var(--ambar)}
   <button id="borrar" type="button">Quitar las marcas</button>
   <button id="deshacer" type="button" hidden>Deshacer</button>
 </div>
-<script src="logica.js"></script>
+<script src="logica.js?v=1.1"></script>
 <script>
 const $ = id => document.getElementById(id), CLAVE = "bingo.cartones", MAX = 6;
 let e; try { e = JSON.parse(localStorage.getItem(CLAVE)); } catch {}

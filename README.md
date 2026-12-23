@@ -57,6 +57,8 @@ Al comprobar, teclea los números con dos cifras y seguidos (01, 20, 89), sin In
 
 `bash jugar.sh` también funciona en el repositorio clonado: compila con Docker (la primera vez descarga la imagen de Go) o con Go si lo tienes. `bash empaquetar.sh` genera el zip.
 
+Al cambiar un `.js` o un `.css`, sube el `?v=` de los HTML de `web/` para que nadie se quede con el archivo antiguo guardado en el navegador.
+
 Los textos del locutor están en `herramientas/frases.py`; `generar_voz.py` graba los audios y `afinar_voz.py` repite cada número hasta que un reconocedor de voz lo entiende.
 
 ## Licencias
