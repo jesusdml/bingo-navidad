@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"regexp"
 	"syscall"
 )
 
@@ -24,7 +25,12 @@ func main() {
 		log.Fatal(err)
 	}
 	ficheros := http.FileServer(http.FS(web))
+	carton := regexp.MustCompile(`^/carton/?(\d{0,6})/?$`)
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if m := carton.FindStringSubmatch(r.URL.Path); m != nil { // /carton334848
+			http.Redirect(w, r, "/carton.html#"+m[1], http.StatusFound)
+			return
+		}
 		w.Header().Set("Cache-Control", "no-cache")
 		ficheros.ServeHTTP(w, r)
 	})

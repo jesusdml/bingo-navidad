@@ -14,6 +14,7 @@ const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : loca
 const cfg = Object.assign({
   voz: "el", humor: "nunca", ritmo: "1", musica: "si", nieve: "no", vel: 6,
   cifras: Array.from({ length: 20 }, (_, i) => 60 + i),
+  modoComp: "numeros",
   precio: "1,00", vendidos: "20", pctLinea: "10", pctBingo: "90", conLinea: true,
 }, leer("bingo.cfg2", {}));
 
@@ -183,19 +184,30 @@ function cantan(tipo) {
   if (p.i < min) return avisar(`Imposible: solo han salido ${p.i} bolas y hacen falta ${min}.`);
   parar();
   comp = { tipo, min, nums: [], buenos: [] };
-  prepararCarton(); $("comprobar").showModal(); $("entrada").focus();
+  $("comprobar").showModal(); prepararCarton();
   Sonido.decir([tipo === "linea" ? "f_hanlinea" : "f_hanbingo"]);
 }
 function prepararCarton() {
   comp.nums = []; $("meter").hidden = false; $("veredicto").hidden = true; $("entrada").value = "";
   $("tituloComp").textContent = comp.tipo === "linea" ? "Han cantado línea, comprobamos" : "Han cantado bingo, comprobamos";
-  $("ayudaComp").textContent = `Teclea los ${comp.min} números del cartón, todos con dos cifras y seguidos: 01, 20, 89… Sin Intro entre medias.`;
+  comp.carton = null; $("serie").value = "";
   $("btnFalsa").hidden = comp.buenos.length > 0;
   pintarComp();
 }
 const ficha = n => { const ok = salidos().includes(n); return `<button type="button" class="ficha ${ok ? "bien" : "mal"}" value="${n}" title="${ok ? "Ha salido" : "No ha salido"}. Pulsa para quitarlo">${n}</button>`; };
+const porSerie = () => cfg.modoComp === "serie";
 function pintarComp(aviso) {
-  const { nums, min, tipo } = comp;
+  const { nums, min, tipo } = comp, s = porSerie();
+  $("modoComp").querySelectorAll("button").forEach(b => { const si = b.value === cfg.modoComp; b.classList.toggle("activo", si); b.setAttribute("aria-pressed", si); });
+  $("porSerie").hidden = !s; $("porNumeros").hidden = $("teclado").hidden = s;
+  $("ayudaComp").textContent = s ? "Teclea las seis cifras del número de serie. Con la tecla S cambias a meter los números."
+    : `Teclea los ${min} números del cartón, todos con dos cifras y seguidos: 01, 20, 89… Con la tecla S cambias al número de serie.`;
+  if (s) {
+    $("vistaCarton").innerHTML = comp.carton ? pintaCarton(comp.carton, salidos()) : "";
+    $("avisoComp").textContent = aviso ?? ""; $("btnComprobar").disabled = !comp.carton;
+    if (comp.carton) $("btnComprobar").focus(); else $("serie").focus();
+    return;
+  }
   $("fichas").innerHTML = nums.map(ficha).join("") + `<span class="ficha"></span>`.repeat(min - nums.length);
   $("avisoComp").textContent = aviso ?? Logica.aviso(tipo, nums);
   $("btnComprobar").disabled = nums.length < min;
@@ -210,6 +222,18 @@ function meter(n) {
   if (comp.nums.length >= comp.min) return pintarComp(`Ya hay ${comp.min} números. Quita uno pulsándolo si te has equivocado.`);
   comp.nums.push(n); pintarComp();
 }
+function cambiarModo(m) { cfg.modoComp = m; guardar("bingo.cfg2", cfg); pintarComp(); }
+$("modoComp").addEventListener("click", e => { if (e.target.value) cambiarModo(e.target.value); });
+$("comprobar").addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey && !e.altKey && !$("meter").hidden) { e.preventDefault(); cambiarModo(porSerie() ? "numeros" : "serie"); }
+});
+function leerSerie(completa) {
+  const v = $("serie").value = $("serie").value.replace(/\D/g, "").slice(0, 6), n = Logica.serie(v);
+  comp.serie = n; comp.carton = n && (completa || v.length === 6) ? Logica.carton(n) : null;
+  pintarComp(v.length === 6 && !n ? "Ese número de serie no existe." : completa && !n ? "Escribe el número de serie del cartón." : undefined);
+}
+$("serie").addEventListener("input", () => leerSerie(false));
+$("serie").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); leerSerie(true); } });
 for (let n = 1; n <= 90; n++) $("teclado").append(Object.assign(document.createElement("button"), { type: "button", value: n, textContent: n, tabIndex: -1 }));
 $("teclado").addEventListener("click", e => { const n = +e.target.value; if (n) comp.nums.includes(n) ? quitar(n) : meter(n); });
 const quitar = n => { comp.nums = comp.nums.filter(x => x !== n); pintarComp(); };
@@ -223,17 +247,22 @@ $("entrada").addEventListener("keydown", e => {
   else if (e.key === "Backspace" && !e.target.value && comp.nums.length) { e.preventDefault(); quitar(comp.nums.at(-1)); }
 });
 // Con el cartón completo el foco está en Comprobar: Retroceso sigue sirviendo para corregir
-$("btnComprobar").addEventListener("keydown", e => { if (e.key === "Backspace") { e.preventDefault(); quitar(comp.nums.at(-1)); } });
+$("btnComprobar").addEventListener("keydown", e => { if (e.key !== "Backspace") return;
+  e.preventDefault();
+  if (porSerie()) { $("serie").value = $("serie").value.slice(0, -1); leerSerie(false); } else quitar(comp.nums.at(-1));
+});
 
 function totalPremio() {
   const r = Logica.premios(p);
   return comp.tipo === "linea" ? r.linea : r.bingo + (p.conLinea && !p.lineaCantada ? r.linea : 0);
 }
 $("btnComprobar").onclick = () => {
-  const { tipo, nums } = comp, r = Logica.comprobar(nums, salidos()), linea = tipo === "linea";
+  const linea = comp.tipo === "linea", s = porSerie(), sal = salidos();
+  const fila = s && linea ? Logica.mejorFila(comp.carton, sal) : null;
+  const nums = !s ? comp.nums : linea ? fila.nums : comp.carton.flat().filter(Boolean), r = Logica.comprobar(nums, sal);
   const clave = [...nums].sort((a, b) => a - b).join();
   if (comp.buenos.includes(clave)) return pintarComp("Ese cartón ya lo has comprobado.");
-  $("meter").hidden = true; $("veredicto").hidden = false; $("fichasV").innerHTML = nums.map(ficha).join("").replaceAll("<button type=\"button\"", "<span").replaceAll("</button>", "</span>");
+  $("meter").hidden = true; $("veredicto").hidden = false; $("fichasV").innerHTML = s ? pintaCarton(comp.carton, sal, fila && r.ok ? fila.fila : -1) : nums.map(ficha).join("").replaceAll("<button type=\"button\"", "<span").replaceAll("</button>", "</span>");
   const que = linea ? "línea" : "bingo";
   let txt, voz;
   if (r.ok) {
@@ -248,6 +277,8 @@ $("btnComprobar").onclick = () => {
     txt = r.faltan.length === 1 ? `El ${r.faltan[0]} no ha salido.` : `No han salido: ${r.faltan.slice(0, -1).join(", ")} y ${r.faltan.at(-1)}.`;
     voz = [uno(linea ? "lineano" : "bingono", 2)];
   }
+  if (s && fila && !r.ok) txt = `En su mejor fila ${r.faltan.length === 1 ? `falta el ${r.faltan[0]}` : `faltan el ${r.faltan.slice(0, -1).join(", el ")} y el ${r.faltan.at(-1)}`}.`;
+  if (s) txt = `Cartón ${Logica.escribeSerie(comp.serie)}. ${txt}`;
   $("textoV").textContent = txt;
   const k = comp.buenos.length, total = totalPremio(), cada = Math.floor(total / (k || 1)), resto = total - cada * k;
   $("premioV").textContent = !k ? "" : (k === 1 ? `Premio de ${que}: ${euros(total)}` : `${k} ganadores a repartir ${euros(total)}: ${euros(cada)} para cada uno${resto ? resto === 1 ? ", y sobra 1 céntimo" : `, y sobran ${resto} céntimos` : ""}`)
@@ -269,6 +300,13 @@ $("comprobar").addEventListener("cancel", e => { // Esc
   e.preventDefault();
   if (comp.buenos.length) avisar("Ya hay un cartón premiado: usa el botón para seguir."); else if ($("meter").hidden) cerrarComp(); else cerrarComp(["f_seguimos"]);
 });
+
+/* ---------- Cartones ---------- */
+$("verCartones").onclick = () => {
+  $("qr").innerHTML = pintaQR(enlaceCarton(), "Código para abrir un cartón en el móvil");
+  $("enlaceCarton").textContent = enlaceBonito(); $("cartones").showModal();
+};
+$("cerrarCart").onclick = () => $("cartones").close();
 
 /* ---------- Fin de partida, teclas y varios ---------- */
 function acabar() { parar(); p = null; guardar("bingo.partida", null); mostrarInicio(); }

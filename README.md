@@ -18,6 +18,17 @@ Bingo español de 90 bolas con un locutor que canta los números en voz alta. Pa
 
 ![Comprobar una línea](capturas/3-comprobar-linea.png)
 
+## Cartones con número de serie
+
+- **En el móvil:** [jesusdml.github.io/bingo-navidad/carton](https://jesusdml.github.io/bingo-navidad/carton) da un cartón al azar para ir tachando con el dedo. Se puede jugar con hasta seis, sueltos o en serie. El botón «Cartones» del bingo enseña un código QR para que lo abra toda la mesa.
+- **Un cartón concreto:** se añade el número de serie a la dirección, como en [/carton334848](https://jesusdml.github.io/bingo-navidad/carton334848).
+- **En papel:** «Cartones» y luego «Preparar cartones», sueltos (cuatro por hoja) o en series de seis (una por hoja).
+- **Para comprobar:** quien canta dice su número de serie. Se teclea y el bingo enseña el cartón con lo que ha salido.
+
+El número de serie genera el cartón con una fórmula. Por eso sale igual en el móvil, en papel y en un portátil sin internet, y no hay servidor ni base de datos. Cada seis números seguidos (1 a 6, 7 a 12…) forman una serie: seis cartones con los 90 números, sin repetir ninguno.
+
+<img src="capturas/6-carton-movil.png" alt="Cartón en el móvil" width="300">
+
 ## Jugar sin internet
 
 Para Linux x86-64. Baja [`bingo-navidad.zip`](https://github.com/jesusdml/bingo-navidad/releases/latest/download/bingo-navidad.zip), descomprímelo y, dentro de la carpeta:
@@ -40,7 +51,7 @@ En Windows o Mac, abre `web/index.html` con doble clic.
 | + / − | Velocidad |
 | A | Ajustes |
 
-Al comprobar, teclea los números con dos cifras y seguidos (01, 20, 89), sin Intro entre medias. Esc es falsa alarma.
+Al comprobar, teclea los números con dos cifras y seguidos (01, 20, 89), sin Intro entre medias, o pulsa S para usar el número de serie. Esc es falsa alarma.
 
 ## Desde el código
 
@@ -56,6 +67,7 @@ Los textos del locutor están en `herramientas/frases.py`; `generar_voz.py` grab
   - Locutora, *sharvard*: datos [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [Universidad de Edimburgo](https://datashare.ed.ac.uk/handle/10283/574).
   - Ambos modelos parten de la voz *lessac*, que tiene su propia licencia. Revísala antes de darles un uso comercial.
 - **Tipografías:** Lilita One y Figtree, SIL OFL 1.1 (textos en `web/fuentes`).
+- **Códigos QR:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase, licencia MIT.
 - **Melodías:** tradicionales.
 
 Hecho con ayuda de Claude.

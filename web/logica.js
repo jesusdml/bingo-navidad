@@ -39,6 +39,45 @@ const Logica = {
     const bola = faltan.length ? 0 : Math.max(...nums.map(n => salidos.indexOf(n))) + 1;
     return { ok: !faltan.length, faltan, bola, retraso: salidos.length - bola };
   },
+  /* Cartones a partir del número de serie (1 a 999999). Es una fórmula: la misma serie da siempre el mismo
+     cartón en cualquier aparato, sin guardar nada. NO TOCAR: cambiaría los cartones ya repartidos.
+     Van de seis en seis (1-6, 7-12...): entre los seis llevan los 90 números, sin repetir ninguno.
+     Cada cartón son 3 filas de 9 casillas; 0 es hueco. */
+  primeraDeSeis: serie => serie - (serie - 1) % 6,
+  carton: serie => Logica.seis(Logica.primeraDeSeis(serie))[(serie - 1) % 6],
+  seis(primera) {
+    let s = Math.imul(primera ^ 0x9E3779B9, 0x85EBCA6B) >>> 0;
+    const azar = max => { // mulberry32
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), s | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * max);
+    };
+    const mezcla = v => { for (let i = v.length - 1; i > 0; i--) { const j = azar(i + 1); [v[i], v[j]] = [v[j], v[i]]; } return v; };
+    const COL = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const numeros = COL.map(c => { const de = c ? c * 10 : 1, a = c === 8 ? 90 : c * 10 + 9; return mezcla(Array.from({ length: a - de + 1 }, (_, i) => de + i)); });
+    // Cada cartón lleva uno de cada columna; los 36 restantes se reparten a seis por cartón, sin pasar de tres por columna
+    let cuantos;
+    do {
+      const sobra = mezcla(COL.flatMap(c => Array(numeros[c].length - 6).fill(c)));
+      cuantos = [0, 1, 2, 3, 4, 5].map(k => { const v = Array(9).fill(1); sobra.slice(k * 6, k * 6 + 6).forEach(c => v[c]++); return v; });
+    } while (cuantos.some(v => v.some(x => x > 3)));
+    return cuantos.map(v => {
+      let en; // en qué filas cae cada columna, hasta que salgan cinco números por fila
+      do en = v.map(k => mezcla([0, 1, 2]).slice(0, k).sort());
+      while ([0, 1, 2].some(f => en.filter(x => x.includes(f)).length !== 5));
+      const carton = [0, 1, 2].map(() => Array(9).fill(0));
+      en.forEach((filas, c) => numeros[c].splice(0, filas.length).sort((a, b) => a - b).forEach((n, i) => carton[filas[i]][c] = n));
+      return carton;
+    });
+  },
+  serie: t => /^\d{1,6}$/.test(String(t).trim()) && +t > 0 ? +t : null,
+  escribeSerie: n => String(n).padStart(6, "0"),
+  // La mejor fila para línea: la que se completó antes o, si no hay, la que menos números le faltan
+  mejorFila(carton, salidos) {
+    return carton.map((f, i) => { const nums = f.filter(Boolean); return { fila: i, nums, r: Logica.comprobar(nums, salidos) }; })
+      .sort((a, b) => a.r.faltan.length - b.r.faltan.length || a.r.bola - b.r.bola)[0];
+  },
   // Importe -> lista de clips de voz
   vozDinero(cent) {
     const hasta999 = n => {

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>El bingo de Navidad</title>
+<script>
+// GitHub Pages sirve esta página cuando no existe la dirección: así funcionan /carton y /carton334848
+const m = location.pathname.match(/^(.*\/)carton\/?(\d{0,6})\/?$/i);
+if (m) location.replace(m[1] + "web/carton.html" + (m[2] ? "#" + m[2] : ""));
+</script></head>
+<body style="font:18px sans-serif;padding:2rem;background:#1f2c63;color:#fff3d6"><p>Aquí no hay nada. <a style="color:#ffc23d" href="/bingo-navidad/">Ir al bingo de Navidad</a></p></body></html>

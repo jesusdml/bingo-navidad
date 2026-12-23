@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cartón de bingo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='13' y='1' width='6' height='6' rx='1' fill='%23ffc23d'/><circle cx='16' cy='18' r='13' fill='%23ff5a4f'/></svg>">
+<link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="carton.css">
+<style>
+body{padding:1rem .7rem 3rem;max-width:62rem;margin:auto}
+h1{font-size:1.9rem;color:var(--ambar)}
+#lista{display:grid;gap:1.8rem;margin:1rem 0 1.6rem}
+.cab{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.4rem}
+.cab b{font:400 2rem/1 Lilita;letter-spacing:.06em}
+.cab button{margin-left:auto;padding:.3rem .8rem;font-size:.95rem}
+#lista .casilla{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;user-select:none}
+#lista .casilla[aria-pressed=true]{background:#ffc23d}
+#lista .casilla[aria-pressed=true]::after{content:"";position:absolute;width:82%;aspect-ratio:1;border-radius:50%;border:.7cqw solid #d9271c;background:rgba(255,90,79,.35)}
+.canta{min-height:1.5em;margin-top:.5rem;font-weight:700;color:var(--ambar);font-size:1.15rem}
+.botones{margin-top:0}
+</style>
+</head>
+<body>
+<h1>El bingo de Navidad</h1>
+<p>Toca cada número cuando lo cante el locutor. Si cantas, di tu número de serie.</p>
+<p id="hecho" role="status" style="margin-top:.6rem;font-weight:700;color:var(--ambar)"></p>
+<div id="lista"></div>
+<p style="margin-bottom:1rem">Puedes jugar con hasta seis cartones sueltos o con una serie. La serie son seis cartones que llevan entre todos los 90 números: en cada bola tachas uno seguro.</p>
+<div class="botones">
+  <button class="principal" id="otro" type="button">Añadir otro cartón</button>
+  <button id="seis" type="button">Jugar con una serie de 6</button>
+  <button id="borrar" type="button">Quitar las marcas</button>
+  <button id="deshacer" type="button" hidden>Deshacer</button>
+</div>
+<script src="logica.js"></script>
+<script>
+const $ = id => document.getElementById(id), CLAVE = "bingo.cartones", MAX = 6;
+let e; try { e = JSON.parse(localStorage.getItem(CLAVE)); } catch {}
+if (!Array.isArray(e?.series)) e = { series: [], marcas: {} };
+const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch {} };
+const nueva = () => { let s; do s = Logica.azar(999999) + 1; while (e.series.includes(s)); return s; };
+function entra() { // enlace con número de serie: ese cartón pasa a ser el primero
+  const s = Logica.serie(location.hash.slice(1));
+  let lleno = false;
+  if (s && !e.series.includes(s)) { if (e.series.length < MAX) e.series.unshift(s); else lleno = true; }
+  if (!e.series.length) e.series = [nueva()];
+  guarda(); pinta();
+  if (lleno) $("hecho").textContent = `Ya tienes ${MAX} cartones. Quita uno y vuelve a abrir el enlace para añadir el ${Logica.escribeSerie(s)}.`;
+}
+function pinta() {
+  $("lista").innerHTML = e.series.map(s => `<section data-s="${s}"><div class="cab"><span>Serie</span><b>${Logica.escribeSerie(s)}</b>${e.series.length > 1 ? `<button type="button" data-quita>Quitar cartón</button>` : ""}</div>
+    <div class="carton">${Logica.carton(s).flat().map(n => n ? `<button type="button" class="casilla" value="${n}">${n}</button>` : `<span class="hueco"></span>`).join("")}</div><p class="canta" role="status"></p></section>`).join("");
+  document.querySelectorAll("#lista section").forEach(marca);
+  $("otro").disabled = e.series.length >= MAX;
+  $("otro").textContent = e.series.length >= MAX ? `Tienes ${MAX} cartones, el máximo` : `Añadir otro cartón (llevas ${e.series.length} de ${MAX})`;
+}
+function marca(sec) {
+  const s = +sec.dataset.s, m = e.marcas[s] ?? [], filas = Logica.carton(s).map(f => f.filter(Boolean).every(n => m.includes(n)));
+  sec.querySelectorAll(".casilla").forEach(b => b.setAttribute("aria-pressed", m.includes(+b.value)));
+  sec.querySelector(".canta").textContent = filas.every(Boolean) ? `¡Bingo! Cántalo y di tu serie: ${Logica.escribeSerie(s)}` : filas.some(Boolean) ? `Tienes línea. Si no la han cantado, di tu serie: ${Logica.escribeSerie(s)}` : "";
+}
+$("lista").addEventListener("click", ev => {
+  const sec = ev.target.closest("section"); if (!sec) return; const s = +sec.dataset.s;
+  if ("quita" in ev.target.dataset) {
+    history.replaceState(null, "", location.pathname);
+    return cambia(`Cartón ${Logica.escribeSerie(s)} quitado. Abajo puedes deshacerlo.`, () => { e.series = e.series.filter(x => x !== s); delete e.marcas[s]; });
+  }
+  const n = +ev.target.value; if (!n) return;
+  const m = e.marcas[s] ?? []; e.marcas[s] = m.includes(n) ? m.filter(x => x !== n) : [...m, n];
+  olvida(); guarda(); marca(sec);
+});
+$("otro").onclick = () => { olvida(); e.series.push(nueva()); guarda(); pinta(); $("lista").lastElementChild.scrollIntoView({ block: "center" }); };
+// Lo que borra algo se puede deshacer, por si se pulsa sin querer en plena partida
+let antes = null;
+const olvida = () => { antes = null; $("deshacer").hidden = true; $("hecho").textContent = ""; };
+function cambia(texto, fn) { const copia = JSON.stringify(e); fn(); guarda(); pinta(); antes = copia; $("deshacer").hidden = false; $("hecho").textContent = texto; scrollTo(0, 0); }
+$("seis").onclick = () => cambia("Aquí tienes tu serie: seis cartones con los 90 números. Los de antes se han quitado; abajo puedes deshacerlo.", () => {
+  const ini = Logica.azar(166666) * 6 + 1; e = { series: [0, 1, 2, 3, 4, 5].map(i => ini + i), marcas: {} }; history.replaceState(null, "", location.pathname);
+});
+$("borrar").onclick = () => cambia("Marcas quitadas. ¡Suerte en la siguiente! Si ha sido sin querer, abajo puedes deshacerlo.", () => { e.marcas = {}; });
+$("deshacer").onclick = () => { e = JSON.parse(antes); olvida(); guarda(); pinta(); $("hecho").textContent = "Todo como estaba."; };
+const despierta = async () => { try { await navigator.wakeLock?.request("screen"); } catch {} };
+addEventListener("click", despierta, { once: true }); document.addEventListener("visibilitychange", () => { if (!document.hidden) despierta(); });
+addEventListener("hashchange", entra); entra();
+</script>
+</body>
+</html>

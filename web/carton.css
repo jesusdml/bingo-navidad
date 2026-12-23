@@ -1,0 +1,15 @@
+.carton{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;background:#1f2c63;padding:3px;border-radius:.5rem;container-type:inline-size}
+.carton>*{aspect-ratio:1/1.12;display:grid;place-items:center;border-radius:.25rem;font:400 6.6cqw/1 Lilita,sans-serif}
+.casilla{background:#fff3d6;color:#1a1533;border:0;padding:0}
+.hueco{background:#2d3b78}
+.casilla.salio{background:#4fd18b}
+.casilla.premio-fila{background:#ffc23d}
+#serie{width:13rem;font:400 2.4rem Lilita;letter-spacing:.08em;text-align:center;background:var(--noche);border:3px solid var(--ambar);border-radius:.7rem;padding:.2rem;margin-top:.8rem}
+#vistaCarton .carton,#fichasV .carton{width:min(34rem,100%);margin-top:.8rem;border:1px solid #5163ad}
+#modoComp{margin-bottom:.8rem}
+.reparto{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.reparto h3{margin-top:.4rem}
+#qr svg{width:min(15rem,100%);border-radius:.6rem;display:block;margin:.8rem 0 .4rem}
+#enlaceCarton{font-weight:700;overflow-wrap:anywhere}
+a.boton{display:inline-block;margin:.8rem 0;padding:.55rem 1rem;border-radius:.7rem;font-weight:650;text-decoration:none}
+@media(max-width:620px){.reparto{grid-template-columns:1fr}}
