@@ -5,7 +5,7 @@ Modelos: github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 Uso: python3 generar_voz.py MODELOS ../web/audio [clip clip ...]"""
 import json, pathlib, subprocess, sys
 import numpy as np, sherpa_onnx, soundfile as sf
-from frases import clips, CHISTES
+from frases import clips, CHISTES, PROPOSITOS
 
 modelos, salida = map(pathlib.Path, sys.argv[1:3])
 solo = set(sys.argv[3:])
@@ -45,4 +45,4 @@ for voz, (carpeta, sid) in VOCES.items():
         w.unlink()
     print(voz, "listo")
 
-(salida.parent / "chistes.js").write_text("const CHISTES=" + json.dumps(CHISTES, ensure_ascii=False) + ";\n", encoding="utf-8")
+(salida.parent / "chistes.js").write_text("const CHISTES=" + json.dumps(CHISTES, ensure_ascii=False) + ";\nconst PROPOSITOS=" + json.dumps(PROPOSITOS, ensure_ascii=False) + ";\n", encoding="utf-8")

@@ -11,10 +11,11 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='13' y='1' width='6' height='6' rx='1' fill='%23ffc23d'/><circle cx='16' cy='18' r='13' fill='%23ff5a4f'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=1.1"><link rel="stylesheet" href="carton.css?v=1.1">
+<script src="temas.js?v=1.2"></script>
+<link rel="stylesheet" href="estilo.css?v=1.2"><link rel="stylesheet" href="carton.css?v=1.2">
 <style>
 body{padding:1rem .7rem 3rem;max-width:62rem;margin:auto}
-h1{font-size:1.9rem;color:var(--ambar)}
+h1{font-size:1.9rem;color:var(--titulo)}
 #hecho{margin-top:.6rem;font-weight:700;color:var(--ambar)}
 #hecho button{margin-left:.6rem;padding:.25rem .8rem;color:var(--crema)}
 /* Portada */
@@ -25,7 +26,7 @@ h1{font-size:1.9rem;color:var(--ambar)}
 #cuantos button{font:400 1.7rem/1 Lilita;padding:.7rem 0;background:var(--crema);color:var(--tinta);border-color:var(--crema)}
 #deSeis{margin-top:.9rem;width:100%;padding:.9rem;font-size:1.1rem}
 #pon{display:flex;gap:.6rem;background:none;padding:0;margin-top:.9rem}
-#pon input{flex:1;min-width:0;padding:.5rem .7rem;font-size:1.3rem;border:2px solid #5163ad;border-radius:.6rem;background:var(--noche)}
+#pon input{flex:1;min-width:0;padding:.5rem .7rem;font-size:1.3rem;border:2px solid var(--borde);border-radius:.6rem;background:var(--noche)}
 #volver{margin-top:1.2rem}
 /* Cartones */
 #lista{display:grid;gap:1.4rem;margin:1rem 0 1.4rem}
@@ -33,7 +34,7 @@ h1{font-size:1.9rem;color:var(--ambar)}
 .cab b{font:400 2rem/1 Lilita;letter-spacing:.06em}
 .cab div{margin-left:auto;display:flex;gap:.4rem}.cab button{padding:.3rem .8rem;font-size:.95rem}
 #lista .casilla{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;user-select:none;-webkit-user-select:none}
-#lista .casilla[aria-pressed=true]{background:#ffc23d}
+#lista .casilla[aria-pressed=true]{background:var(--ambar)}
 #lista .casilla[aria-pressed=true]::after{content:"";position:absolute;width:82%;aspect-ratio:1;border-radius:50%;border:.7cqw solid #d9271c;background:rgba(255,90,79,.35)}
 .canta{margin-top:.5rem;font-weight:700;color:var(--ambar);font-size:1.15rem}
 .canta:empty{display:none}
@@ -43,7 +44,7 @@ h1{font-size:1.9rem;color:var(--ambar)}
 </style>
 </head>
 <body>
-<h1>El bingo de Navidad</h1>
+<h1 data-nv="El bingo de Nochevieja">El bingo de Navidad</h1>
 <p id="hecho" role="status"></p>
 
 <main id="portada" hidden>
@@ -75,7 +76,7 @@ h1{font-size:1.9rem;color:var(--ambar)}
     <button id="seguir" type="button">Todavía no, sigo jugando</button>
   </div></dialog>
 
-<script src="logica.js?v=1.1"></script>
+<script src="logica.js?v=1.2"></script>
 <script>
 const $ = id => document.getElementById(id), CLAVE = "bingo.cartones", MAX = 6, escribe = Logica.escribeSerie;
 let e; try { e = JSON.parse(localStorage.getItem(CLAVE)); } catch {}

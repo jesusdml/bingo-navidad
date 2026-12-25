@@ -138,6 +138,80 @@ FRASES = {
     "acada": "Hay varios ganadores. A cada uno le tocan",
 }
 
+# ---------- Edición Nochevieja ----------
+# Propósitos sueltos, no van atados a ningún número. Misma regla: nunca nombran cifras.
+_P = """ponerse a dieta. Pero no mucho.
+apuntarse al gimnasio. Ir ya se verá.
+beber más agua. Con gas, con hielo y con ginebra no cuenta.
+ahorrar. A partir del mes que viene.
+madrugar. Los domingos, para ir al baño y volver.
+aprender inglés. Igual que el año pasado. Y que el anterior.
+llamar más a la familia. Aunque sea para preguntar qué hay de comer.
+leer más. Los ingredientes del turrón ya cuentan.
+dejar de discutir con el cuñado. Que empiece él.
+comer más verdura. La aceituna del vermú es verdura.
+no comprar tonterías. En cuanto acaben las rebajas.
+ordenar el trastero. Cerrando la puerta y sin mirar.
+usar menos el móvil. Avísenme por el móvil.
+salir a correr. Si se escapa el autobús.
+cantar bingo. Aunque sea en la ducha.
+llegar puntual. Cinco minutitos arriba, cinco minutitos abajo.
+cocinar en casa. Poner la mesa es cocinar.
+hacer la cama. O al menos, no deshacerla.
+quitar el árbol antes de Semana Santa.
+devolver el táper a mi madre. Los táperes. Todos.
+ser más paciente. Pero ya, ¿eh?
+no repetir postre. Llamarlo segundo plato.
+ir andando a los sitios. Al sofá, por ejemplo.
+decir que no. A todo, menos al jamón.
+no hablar del tiempo en el ascensor. Parece que refresca.
+tener la casa recogida. El día que no venga nadie.
+contestar los mensajes. Los de este verano primero.
+hacer yoga. La postura del perro tumbado ya la domino.
+no enfadarse jugando a las cartas. Que las repartan bien.
+gastar menos en lotería. En cuanto toque.
+dormir ocho horas. Repartidas en la siesta.
+no poner la calefacción. Hasta que se entere la abuela.
+revisar la caducidad de las especias. Alguna vino con la casa.
+escuchar más. ¿Cómo dices?
+bailar más. Los hombros también son baile.
+no llorar con los anuncios. Este año no me pillan.
+ser mejor persona. Salvo en el parchís.
+dejar los dulces. Donde yo los vea.
+hacer deporte de equipo. El bingo cuenta.
+cuidar las plantas. Las de plástico van muy bien.
+no quedarse dormido en las campanadas.
+dar menos consejos. Hazme caso, que es lo mejor.
+revisar el cartón antes de gritar línea.
+viajar más. Del salón a la cocina, y vuelta.
+cumplir los propósitos. Del año que viene."""
+PROPOSITOS = ["Propósito de año nuevo: " + x for x in _P.replace("Cinco minutitos arriba, cinco minutitos abajo", "Minutito arriba, minutito abajo").replace("dormir ocho horas", "dormir más").replace("Llamarlo segundo plato", "Llamarlo merienda").replace("Los de este verano primero", "Empezando por los del verano").split("\n")]
+
+NOCHEVIEJA = {
+    "bienvenida1": "¡Buenas noches! Bienvenidos al gran bingo de Nochevieja. Preparen los cartones, y dejen las uvas en paz, que todavía no toca.",
+    "bienvenida2": "¡Atención, familia! Última oportunidad del año para cantar bingo. El que no gane hoy, que se lo apunte como propósito.",
+    "bienvenida3": "¡Hola, hola, hola! Esto es como la Puerta del Sol, pero con calefacción y sin sitio en el sofá. Mucha suerte a todos.",
+    "lineaok1": "¡La línea es correcta! Enhorabuena. Ya hay para uvas sin pepitas.",
+    "lineaok2": "¡La línea es buena! Un aplauso, y una copita de cava.",
+    "lineano1": "La línea no es correcta. Eso eran los cuartos, no las campanadas. Continuamos.",
+    "lineano2": "Pues no, esa línea no es correcta. Propósito de año nuevo: mirar bien el cartón. Continuamos.",
+    "bingook1": "¡El bingo es correcto! ¡Enhorabuena! Así sí que se termina el año.",
+    "bingook2": "¡Bingo correcto! ¡Feliz año nuevo! El cava lo paga esa mesa.",
+    "bingono1": "El bingo no es correcto. ¡Uy, qué bochorno! Menos mal que el año ya se acaba. Continuamos.",
+    "bingono2": "Pues no hay bingo. A ese cartón le faltan números, y al jugador, gafas. Continuamos.",
+    "ultima": "Y no quedan más bolas. Ni más año, casi. Alguien se ha dormido antes de las campanadas.",
+    "cuartos": "¡Atención, que ahora vienen los cuartos! ¡Que nadie coma todavía!",
+    "ahorasi": "¡Ahora sí! ¡A comer!",
+    "felizano": "¡Feliz año nuevo! Si alguien sigue masticando, que levante la mano.",
+}
+
+# Letra de la canción (original), recitada por el locutor sobre la música
+LETRA = ["Se acaba el año, y yo sin cantar.", "Faltaba un número, y no quiso llegar.",
+         "Las uvas peladas, el cava a enfriar.", "Y el cuñado, otra vez, me quiere ganar.",
+         "Que suenan los cuartos, ¡no vale empezar!", "Que siempre hay alguien, que se va a atragantar.",
+         "Un brindis por todos, por los que no están.", "Y que el año que viene, me toque cantar."]
+
+
 DINERO = {f"m{n}": palabra(n) for n in range(91, 100)}
 DINERO.update({"m0": "cero", "m1": "un", "m21": "veintiún", "m100": "cien", "mc1": "ciento",
                "mc2": "doscientos", "mc3": "trescientos", "mc4": "cuatrocientos", "mc5": "quinientos",
@@ -154,5 +228,8 @@ def clips():
             c[f"c{n}"] = f"{CIF[n // 10]}, {CIF[n % 10]}"
         c[f"h{n}"] = CHISTES[n]
     c.update({f"f_{k}": v for k, v in FRASES.items()})
+    c.update({f"v_{k}": v for k, v in NOCHEVIEJA.items()})
+    c.update({f"p{i}": t for i, t in enumerate(PROPOSITOS)})
+    c.update({f"letra{i}": t for i, t in enumerate(LETRA)})
     c.update(DINERO)
     return c

@@ -81,4 +81,23 @@ const Sonido = {
   FELIZ: [[-5, 1], [0, 1], [0, .5], [2, .5], [0, .5], [-1, .5], [-3, 1], [-3, 1], [-3, 1], [2, 1], [2, .5], [4, .5], [2, .5], [0, .5], [-1, 1], [-5, 1], [-5, 1], [4, 1], [4, .5], [5, .5], [4, .5], [2, .5], [0, 1], [-3, 1], [-5, .5], [-5, .5], [-3, 1], [2, 1], [-1, 1], [0, 2]],
   bolita() { return this.tocar([[7, .6], [12, .6]], .13); },
 };
-addEventListener("click", () => Sonido.desbloquear(), { capture: true, once: true });
+/* Música ya grabada (edición Nochevieja), en su propio reproductor para que no la corte la voz */
+const Musica = {
+  rep: new Audio(), fin: null,
+  // Devuelve una promesa que acaba con la música, o cuando algo la para
+  pon(nombre) {
+    this.para();
+    if (!Sonido.musica) return Promise.resolve();
+    const a = this.rep;
+    return new Promise(r => {
+      const seguro = setTimeout(() => this.para(), 100000);
+      this.fin = () => { clearTimeout(seguro); a.onended = a.onerror = null; this.fin = null; r(); };
+      a.onended = a.onerror = () => this.fin?.();
+      a.muted = false; a.src = `musica/${nombre}.mp3`; a.currentTime = 0;
+      a.play().catch(e => { if (e.name !== "AbortError") this.fin?.(); });
+    });
+  },
+  para() { this.rep.pause(); this.fin?.(); },
+  desbloquear() { const a = this.rep; if (this.fin) return; a.muted = true; a.src = "musica/campanada.mp3"; a.play().then(() => { if (!this.fin) a.pause(); a.muted = false; }).catch(() => {}); },
+};
+addEventListener("click", () => { Sonido.desbloquear(); if (TEMA.nv) Musica.desbloquear(); }, { capture: true, once: true });

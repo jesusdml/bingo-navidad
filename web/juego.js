@@ -6,13 +6,16 @@ const CIFRAS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete"
 const CLASICOS = [15, 22, 24, 25, 28, 31, 33, 44, 77, 88, 90]; // en "a ratos", estos nunca fallan
 const PAUSAS = [0, 12, 9, 7, 5.5, 4.5, 3.5, 2.5, 1.8, 1.2, .6]; // segundos de silencio según velocidad 1..10
 const NOMBRES = ["", "abuelo dormido", "siesta", "sobremesa", "tranquila", "paseo", "normal", "alegre", "trineo", "trineo cuesta abajo", "cuñado con prisa"];
-const uno = (base, n) => `f_${base}${Logica.azar(n) + 1}`;
+const DE_NV = ["bienvenida1", "bienvenida2", "bienvenida3", "lineaok1", "lineaok2", "lineano1", "lineano2", "bingook1", "bingook2", "bingono1", "bingono2", "ultima"];
+const frase = k => (TEMA.nv && DE_NV.includes(k) ? "v_" : "f_") + k; // las que tienen versión de Nochevieja
+const uno = (base, n) => frase(`${base}${Logica.azar(n) + 1}`);
+if (TEMA.nv) NOMBRES.splice(7, 3, "alegre", "cotillón", "matasuegras", "cuñado con prisa");
 
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 const cfg = Object.assign({
-  voz: "el", humor: "nunca", ritmo: "1", musica: "si", nieve: "no", vel: 6,
+  voz: "el", humor: "nunca", propositos: "ratos", ritmo: "1", musica: "si", nieve: "no", vel: 6,
   cifras: Array.from({ length: 20 }, (_, i) => 60 + i),
   modoComp: "numeros",
   precio: "1,00", vendidos: "20", pctLinea: "10", pctBingo: "90", conLinea: true,
@@ -33,8 +36,8 @@ function aplicarCfg() {
     const si = cfg.cifras.includes(+b.value); b.classList.toggle("activo", si); b.setAttribute("aria-pressed", si);
   });
   $("nieve").replaceChildren(...(cfg.nieve === "si" ? Array.from({ length: 16 }, (_, i) => {
-    const f = document.createElement("i"), d = 11 + i * 7 % 9;
-    f.style.cssText = `left:${i * 6.3 + 1}%;animation-duration:${d}s;animation-delay:-${i * 3.7 % d}s;--x:${(i % 5 - 2) * 3}vw`;
+    const f = document.createElement("i"), d = 11 + i * 7 % 9; if (TEMA.nv) { f.className = "papelillo"; f.style.setProperty("--c", color(i + 1)); }
+    f.style.cssText += `;left:${i * 6.3 + 1}%;animation-duration:${d}s;animation-delay:-${i * 3.7 % d}s;--x:${(i % 5 - 2) * 3}vw;--g:${TEMA.nv ? (i % 7 - 3) * 200 : 0}deg`;
     return f;
   }) : []));
   $("vel").value = cfg.vel; $("textoVel").textContent = `${NOMBRES[cfg.vel]} (${String(PAUSAS[cfg.vel]).replace(".", ",")} s entre bolas)`;
@@ -55,11 +58,17 @@ $("modelos").addEventListener("click", e => {
   const v = e.target.value; if (!v) return;
   cfg.cifras = Array.from({ length: 81 }, (_, i) => i + 10).filter(n => v === "todos" || (v === "6070" && n >= 60 && n < 80)); aplicarCfg();
 });
-$("probar").onclick = () => Sonido.decir(["n66", ...(cfg.cifras.includes(66) ? [250, "c66"] : []), 500, "n76", ...(cfg.cifras.includes(76) ? [250, "c76"] : []), ...(cfg.humor !== "nunca" ? [350, "h76"] : [])]);
+$("probar").onclick = () => Sonido.decir(["n66", ...(cfg.cifras.includes(66) ? [250, "c66"] : []), 500, "n76", ...(cfg.cifras.includes(76) ? [250, "c76"] : []), ...(TEMA.nv ? (cfg.propositos !== "nunca" ? [350, "p" + Logica.azar(PROPOSITOS.length)] : []) : cfg.humor !== "nunca" ? [350, "h76"] : [])]);
 $("vel").oninput = e => { cfg.vel = +e.target.value; aplicarCfg(); };
 let seguiaAntes = false;
 function abrirAjustes() { seguiaAntes = corriendo; if (p) parar(); $("ajustes").showModal(); }
 $("cerrarAj").onclick = () => $("ajustes").close();
+$("edicion").querySelectorAll("button").forEach(b => { const si = b.value === TEMA.elegida; b.classList.toggle("activo", si); b.setAttribute("aria-pressed", si); });
+$("edicion").addEventListener("click", e => { // cambiar de edición recarga; la partida está guardada
+  const v = e.target.value; if (!v || v === TEMA.elegida) return;
+  try { v === "auto" ? localStorage.removeItem("bingo.tema") : localStorage.setItem("bingo.tema", v); } catch {}
+  location.href = location.pathname;
+});
 $("ajustes").addEventListener("close", () => { Sonido.callar(); if (seguiaAntes) arrancar(); });
 
 /* ---------- Inicio ---------- */
@@ -89,9 +98,9 @@ $("formulario").addEventListener("submit", async e => {
   ["precio", "vendidos", "pctLinea", "pctBingo"].forEach(k => cfg[k] = $(k).value); cfg.conLinea = d.conLinea; aplicarCfg();
   p = { ...d, orden: Logica.barajar(), i: 0, dicha: true, lineaCantada: false, fin: false };
   guardarPartida(); mostrarJuego();
-  const m = ++marcha; corriendo = true; pintarPausa();
+  paraCancion(); const m = ++marcha; corriendo = true; pintarPausa();
   Sonido.precargar(["f_comenzamos", "n" + p.orden[0]]);
-  await Sonido.tocar(Sonido.CASCABEL, .19); if (m !== marcha) return;
+  await sintonia("entrada"); if (m !== marcha) return;
   const r = Logica.premios(p);
   const intro = [uno("bienvenida", 3), 350];
   if (r.bote) {
@@ -133,6 +142,7 @@ function pintar(balanceo) {
   $("cifras").textContent = n && cfg.cifras.includes(n) ? [...String(n)].map(x => CIFRAS[x]).join(", ") : "";
   $("ultimas").innerHTML = salidos.slice(-6, -1).reverse().map(k => `<span class="mini" style="--c:${color(k)}">${k}</span>`).join("");
   $("cuenta").textContent = p.i;
+  if (TEMA.nv) pintaUvas(salidos, n);
   $("pLinea").textContent = p.conLinea ? euros(r.linea) : "No hay"; $("pBingo").textContent = euros(r.bingo);
   $("cajaLinea").className = "premio" + (p.lineaCantada ? " cantada" : "");
   $("quitarLinea").hidden = p.lineaCantada || p.fin; $("quitarLinea").textContent = p.conLinea ? "Quitar" : "Poner";
@@ -148,8 +158,18 @@ Sonido.alFallar = () => { if (!avisadoSonido) { avisadoSonido = true; avisar("No
 
 /* ---------- Bucle ---------- */
 function pintarPausa() { $("btnPausa").lastElementChild.textContent = corriendo ? "Pausa" : "Seguir"; }
-function parar() { marcha++; corriendo = false; Sonido.callar(); pintarPausa(); }
-const locucion = (n, chiste) => ["n" + n, ...(cfg.cifras.includes(n) ? [250, "c" + n] : []), ...(chiste ? [350, "h" + n] : [])];
+function parar() { marcha++; corriendo = false; Sonido.callar(); Musica.para(); pintarPausa(); }
+const locucion = (n, chiste) => ["n" + n, ...(cfg.cifras.includes(n) ? [250, "c" + n] : []), ...(chiste ? [350, chiste] : [])];
+const textoChiste = c => !c ? "" : c[0] === "p" ? PROPOSITOS[+c.slice(1)] ?? "" : CHISTES[+c.slice(1)] ?? "";
+// Clip que acompaña a la bola, o nada. Los propósitos salen barajados, sin repetir hasta que se acaban
+function eligeChiste(n) {
+  if (!TEMA.nv) return tocaChiste(n) ? "h" + n : "";
+  if (cfg.propositos === "nunca" || (cfg.propositos === "ratos" && (p.i < 2 || Logica.azar(100) >= 28))) return "";
+  if (!p.propositos?.length) p.propositos = Logica.barajar().filter(x => x <= PROPOSITOS.length).map(x => x - 1);
+  return "p" + p.propositos.pop();
+}
+// Sintonías: villancico sintetizado en Navidad, tecno-pop en Nochevieja
+const sintonia = cual => TEMA.nv ? Musica.pon(cual) : Sonido.tocar(...{ entrada: [Sonido.CASCABEL, .19], linea: [Sonido.CORTO, .16], bingo: [Sonido.FELIZ, .24] }[cual]);
 function tocaChiste(n) { return cfg.humor === "siempre" || (cfg.humor === "ratos" && (CLASICOS.includes(n) || Logica.azar(100) < 40)); }
 
 async function arrancar(antes = []) {
@@ -159,14 +179,16 @@ async function arrancar(antes = []) {
   while (m === marcha) {
     // Si nos cortaron a mitad de una bola, se vuelve a cantar esa antes de sacar otra
     if (p.dicha) {
-      if (p.i >= 90) { corriendo = false; pintarPausa(); await Sonido.decir(["f_ultima"]); return; }
-      p.i++; p.dicha = false; p.chiste = tocaChiste(p.orden[p.i - 1]); guardarPartida();
+      if (p.i >= 90) { corriendo = false; pintarPausa(); await Sonido.decir([frase("ultima")]); return; }
+      p.i++; p.dicha = false; p.chiste = eligeChiste(p.orden[p.i - 1]); guardarPartida();
       $("chiste").textContent = ""; pintar(true);
-      await Sonido.bolita(); if (m !== marcha) return;
+      if (TEMA.nv && p.orden[p.i - 1] <= 12) { Musica.pon("campanada"); await new Promise(r => setTimeout(r, Sonido.musica ? 900 : 0)); } else await Sonido.bolita();
+      if (m !== marcha) return;
     }
     const n = p.orden[p.i - 1];
     if (p.i < 90) Sonido.precargar(["n" + p.orden[p.i], "c" + p.orden[p.i], "h" + p.orden[p.i]].filter(k => k[0] !== "c" || p.orden[p.i] > 9));
-    $("chiste").textContent = p.chiste ? CHISTES[n] : "";
+    if (p.chiste === true) p.chiste = "h" + n; // partidas guardadas con la versión anterior
+    $("chiste").textContent = textoChiste(p.chiste);
     if (!await Sonido.decir(locucion(n, p.chiste)) || m !== marcha) return;
     p.dicha = true; guardarPartida();
     const t0 = performance.now();
@@ -286,16 +308,16 @@ $("btnComprobar").onclick = () => {
   $("btnSeguir").textContent = !k ? "Seguir la partida" : linea ? "Seguir para bingo" : "Terminar y preparar otra";
   $("btnSeguir").focus();
   const m = marcha;
-  (r.ok ? Sonido.tocar(linea ? Sonido.CORTO : Sonido.FELIZ, linea ? .16 : .24) : Promise.resolve()).then(() => { if (comp && m === marcha && !$("veredicto").hidden) Sonido.decir(voz); });
+  (r.ok ? sintonia(linea ? "linea" : "bingo") : Promise.resolve()).then(() => { if (comp && m === marcha && !$("veredicto").hidden) Sonido.decir(voz); });
 };
-$("btnOtro").onclick = () => { Sonido.callar(); prepararCarton(); };
+$("btnOtro").onclick = () => { Sonido.callar(); Musica.para(); prepararCarton(); };
 $("btnFalsa").onclick = () => cerrarComp(["f_seguimos"]);
 $("btnSeguir").onclick = () => {
   if (!comp.buenos.length) return cerrarComp();
   if (comp.tipo === "linea") { p.lineaCantada = true; guardarPartida(); pintar(); return cerrarComp(["f_parabingo"]); }
   $("comprobar").close(); comp = null; acabar();
 };
-function cerrarComp(voz = []) { $("comprobar").close(); comp = null; arrancar(voz); }
+function cerrarComp(voz = []) { Musica.para(); $("comprobar").close(); comp = null; arrancar(voz); }
 $("comprobar").addEventListener("cancel", e => { // Esc
   e.preventDefault();
   if (comp.buenos.length) avisar("Ya hay un cartón premiado: usa el botón para seguir."); else if ($("meter").hidden) cerrarComp(); else cerrarComp(["f_seguimos"]);
@@ -336,16 +358,64 @@ document.addEventListener("keydown", e => {
   if (a) { e.preventDefault(); acciones[a](); }
   else if (e.key === "+" || e.key === "-") { cfg.vel = Math.min(10, Math.max(1, cfg.vel + (e.key === "+" ? 1 : -1))); aplicarCfg(); }
 });
-function confeti() {
+function confeti(donde = $("comprobar")) {
   $("confeti").replaceChildren(...Array.from({ length: 50 }, (_, i) => {
     const f = document.createElement("i");
     f.style.cssText = `left:${i * 2}%;--c:${color(i + 1)};--x:${(i * 7 % 11 - 5) * 2}vw;--g:${(i % 7 - 3) * 240}deg;animation-delay:${i * 13 % 17 / 12}s`;
     return f;
   }));
-  $("comprobar").append($("confeti")); // dentro del diálogo para que se vea por encima
+  donde.append($("confeti")); // dentro del diálogo para que se vea por encima
   setTimeout(() => $("confeti").replaceChildren(), 6000);
 }
 async function despierta() { try { await navigator.wakeLock?.request("screen"); } catch {} } // que no se apague la pantalla
 document.addEventListener("visibilitychange", () => { if (!document.hidden && p) despierta(); });
+
+/* ---------- Edición Nochevieja ---------- */
+const UVAS = n => Array.from({ length: 12 }, (_, i) => `<i class="uva${i < n ? " comida" : ""}"></i>`).join("");
+function pintaUvas(salidos, n) { // cada número del 1 al 12 es una uva
+  const q = salidos.filter(x => x <= 12).length;
+  $("uvas").innerHTML = UVAS(q); $("etqUvas").textContent = q === 12 ? "¡Todas las uvas!" : `Uvas: ${q} de 12`;
+  if (n <= 12) $("cifras").textContent = q === 12 ? "¡La última uva!" : "¡Uva!";
+}
+function paraCancion() { if ($("cancion").classList.contains("activo")) Musica.para(); }
+$("cancion").onclick = async () => {
+  const b = $("cancion");
+  if (b.classList.contains("activo")) return Musica.para();
+  if (!Sonido.musica) return avisar("La música está quitada en Ajustes.");
+  Sonido.callar(); b.classList.add("activo"); b.textContent = "Parar la canción";
+  await Musica.pon("cancion"); b.classList.remove("activo"); b.textContent = "Poner la canción";
+};
+let ensayo = 0;
+const aguja = (id, g) => $(id).setAttribute("transform", `rotate(${g})`);
+async function ensaya() {
+  const e = ++ensayo, sigo = () => e === ensayo, espera = ms => new Promise(r => setTimeout(r, ms));
+  Musica.para(); $("enOtra").hidden = true; $("enCerrar").textContent = "Parar"; $("racimo").innerHTML = UVAS(0); aguja("enH", -.5); aguja("enM", -6);
+  $("enTexto").textContent = "Uvas preparadas. Ahora vienen los cuartos.";
+  await Sonido.decir(["v_cuartos", 300]); if (!sigo()) return;
+  $("enTexto").textContent = "Son los cuartos. ¡No comas todavía!"; aguja("enM", 0); aguja("enH", 0);
+  if (Sonido.musica) await Musica.pon("cuartos"); else await espera(4000); if (!sigo()) return;
+  $("enTexto").textContent = "¡Ahora sí!"; await Sonido.decir(["v_ahorasi", 250]); if (!sigo()) return;
+  for (let i = 1; i <= 12; i++) { // una cada tres segundos, como las de verdad
+    Musica.pon("campanada"); $("racimo").innerHTML = UVAS(i); $("enTexto").textContent = i === 12 ? "¡La última!" : `Uva ${i}`;
+    const s = document.querySelector(".esfera"); s.classList.remove("toque"); void s.offsetWidth; s.classList.add("toque");
+    await espera(3000); if (!sigo()) return;
+  }
+  $("enTexto").textContent = "¡Feliz año nuevo!"; confeti($("ensayo")); Musica.pon("bingo");
+  $("enOtra").hidden = false; $("enCerrar").textContent = "Cerrar"; $("enOtra").focus();
+  await espera(2500); if (sigo()) await Sonido.decir(["v_felizano"]);
+}
+$("verUvas").onclick = () => { $("ensayo").showModal(); ensaya(); };
+$("enOtra").onclick = ensaya; $("enCerrar").onclick = () => $("ensayo").close();
+$("ensayo").addEventListener("close", () => { ensayo++; Sonido.callar(); Musica.para(); });
+if (TEMA.nv) {
+  for (let i = 0; i < 12; i++) $("marcas").insertAdjacentHTML("beforeend", `<path d="M0 -51v${i % 3 ? 6 : 10}" transform="rotate(${i * 30})"/>`);
+  const reloj = () => { // el reloj de la torre va en hora
+    const h = new Date(), min = h.getMinutes();
+    $("agujaM").setAttribute("transform", `rotate(${min * 6} 800 93)`); $("agujaH").setAttribute("transform", `rotate(${(h.getHours() % 12 + min / 60) * 30} 800 93)`);
+    const d = Math.round((new Date(h.getFullYear(), 11, 31) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
+    $("cuentaAtras").textContent = d === 0 ? "¡Esta noche, uvas!" : d === 1 ? "Mañana, uvas." : d <= 31 ? `Faltan ${d} días para las uvas.` : "¡Feliz año nuevo!";
+  };
+  reloj(); setInterval(reloj, 15000);
+}
 
 aplicarCfg(); mostrarInicio();
