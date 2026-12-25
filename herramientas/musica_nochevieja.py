@@ -163,6 +163,8 @@ guarda(mezcla(p, 4.4 * 4 * N), "bingo")
 
 # Campanas
 guarda(eco(campana(hz(57), 5), .3), "campanada", fundido=1)
+y = eco(campana(hz(57), 5), .3)[:int(1.9 * SR)]; y *= np.exp(-np.arange(len(y)) / SR / .7)
+guarda(y, "campanada-bola", vol=.24, fundido=.5)  # suave y corta, para no tapar el número
 q = Pista(12)
 for k in range(4):
     q.pon(campana(hz(76), 2.2), k * 2.0, .6); q.pon(campana(hz(69), 2.6), k * 2.0 + .7, .7)

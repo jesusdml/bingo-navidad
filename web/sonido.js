@@ -85,9 +85,9 @@ const Sonido = {
 const Musica = {
   rep: new Audio(), fin: null,
   // Devuelve una promesa que acaba con la música, o cuando algo la para
-  pon(nombre) {
+  pon(nombre, siempre) {
     this.para();
-    if (!Sonido.musica) return Promise.resolve();
+    if (!Sonido.musica && !siempre) return Promise.resolve();
     const a = this.rep;
     return new Promise(r => {
       const seguro = setTimeout(() => this.para(), 100000);

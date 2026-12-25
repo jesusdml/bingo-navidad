@@ -26,6 +26,14 @@ Gratis, sin anuncios, sin registro y sin instalar nada.
 
 ![Línea comprobada por número de serie](capturas/3-comprobar-linea.png)
 
+## Edición Nochevieja
+
+Del 26 de diciembre al 1 de enero el bingo se viste de Nochevieja: Puerta del Sol con el reloj en hora, uvas en vez de bolas y propósitos de año nuevo poco fiables. Los números del 1 al 12 son las uvas de la suerte y salen con su campanada. También se pueden ensayar las doce uvas y poner una canción original.
+
+La edición se cambia en Ajustes, o añadiendo `?tema=nochevieja` o `?tema=navidad` a la dirección.
+
+![Edición Nochevieja](capturas/9-nochevieja.png)
+
 ## Los cartones
 
 <img src="capturas/6-elegir-cartones.png" alt="Elegir cartones en el móvil" width="260"> <img src="capturas/7-carton-movil.png" alt="Cartones tachados en el móvil" width="260"> <img src="capturas/8-serie-papel.png" alt="Hoja impresa con una serie de seis cartones" width="390">
@@ -78,7 +86,7 @@ Dos avisos si tocas el código:
 - La fórmula de los cartones (`seis` en `web/logica.js`) no se debe cambiar: los cartones ya repartidos dejarían de coincidir.
 - Al cambiar un `.js` o un `.css`, sube el `?v=` de los HTML de `web/` para que nadie se quede con el archivo antiguo guardado en el navegador.
 
-Los textos del locutor están en `herramientas/frases.py`; `generar_voz.py` graba los audios y `afinar_voz.py` repite cada número hasta que un reconocedor de voz lo entiende.
+Los textos del locutor están en `herramientas/frases.py`; `generar_voz.py` graba los audios y `afinar_voz.py` repite cada número hasta que un reconocedor de voz lo entiende. `musica_nochevieja.py` compone y sintetiza la música de Nochevieja.
 
 ## Licencias
 
@@ -89,6 +97,6 @@ Los textos del locutor están en `herramientas/frases.py`; `generar_voz.py` grab
   - Ambos modelos parten de la voz *lessac*, que tiene su propia licencia. Revísala antes de darles un uso comercial.
 - **Tipografías:** Lilita One y Figtree, SIL OFL 1.1 (textos en `web/fuentes`).
 - **Códigos QR:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase, licencia MIT.
-- **Melodías:** tradicionales.
+- **Melodías:** tradicionales en Navidad; en Nochevieja, música y letra originales (MIT, como el código).
 
 Hecho con ayuda de Claude.

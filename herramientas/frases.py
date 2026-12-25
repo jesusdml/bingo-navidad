@@ -185,7 +185,7 @@ dar menos consejos. Hazme caso, que es lo mejor.
 revisar el cartón antes de gritar línea.
 viajar más. Del salón a la cocina, y vuelta.
 cumplir los propósitos. Del año que viene."""
-PROPOSITOS = ["Propósito de año nuevo: " + x for x in _P.replace("Cinco minutitos arriba, cinco minutitos abajo", "Minutito arriba, minutito abajo").replace("dormir ocho horas", "dormir más").replace("Llamarlo segundo plato", "Llamarlo merienda").replace("Los de este verano primero", "Empezando por los del verano").split("\n")]
+PROPOSITOS = ["Propósito de año nuevo: " + x for x in _P.replace("Cinco minutitos arriba, cinco minutitos abajo", "Minutito arriba, minutito abajo").replace("dormir ocho horas. Repartidas en la siesta.", "dormir más. Empezando por la siesta.").replace("Llamarlo segundo plato", "Llamarlo merienda").replace("Los de este verano primero", "Empezando por los del verano").split("\n")]
 
 NOCHEVIEJA = {
     "bienvenida1": "¡Buenas noches! Bienvenidos al gran bingo de Nochevieja. Preparen los cartones, y dejen las uvas en paz, que todavía no toca.",

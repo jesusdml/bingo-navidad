@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const COLORES = ["rojo", "ambar", "verde", "azul", "rosa"];
-const color = n => `var(--${COLORES[(n - 1) % 5]})`;
+// En Nochevieja las bolas son uvas: del 1 al 12, doradas (las de la suerte); el resto, de los demás colores
+const color = n => `var(--${TEMA.nv ? (n <= 12 ? "moscatel" : ["verde", "rojo", "azul", "rosa"][(n * 3 + Math.floor((n - 1) / 10)) % 4]) : COLORES[(n - 1) % 5]})`;
 const euros = c => (c / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
 const CIFRAS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
 const CLASICOS = [15, 22, 24, 25, 28, 31, 33, 44, 77, 88, 90]; // en "a ratos", estos nunca fallan
@@ -66,8 +67,9 @@ $("cerrarAj").onclick = () => $("ajustes").close();
 $("edicion").querySelectorAll("button").forEach(b => { const si = b.value === TEMA.elegida; b.classList.toggle("activo", si); b.setAttribute("aria-pressed", si); });
 $("edicion").addEventListener("click", e => { // cambiar de edición recarga; la partida está guardada
   const v = e.target.value; if (!v || v === TEMA.elegida) return;
-  try { v === "auto" ? localStorage.removeItem("bingo.tema") : localStorage.setItem("bingo.tema", v); } catch {}
-  location.href = location.pathname;
+  let guardada = true;
+  try { v === "auto" ? localStorage.removeItem("bingo.tema") : localStorage.setItem("bingo.tema", v); } catch { guardada = false; }
+  location.href = location.pathname + (guardada || v === "auto" ? "" : "?tema=" + v);
 });
 $("ajustes").addEventListener("close", () => { Sonido.callar(); if (seguiaAntes) arrancar(); });
 
@@ -124,7 +126,7 @@ const guardarPartida = () => guardar("bingo.partida", p && !p.fin ? p : null);
 /* ---------- Tablero ---------- */
 for (let f = 0; f < 9; f++) {
   const g = document.createElement("div"); g.className = "guirnalda";
-  g.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 34 100 0" fill="none" stroke="#0d1433" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+  g.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 34 100 0" fill="none" stroke="var(--hilo)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
   for (let c = 0; c < 10; c++) {
     const n = f * 10 + c + 1, x = (c + .5) / 10, b = document.createElement("div");
     b.className = "foco"; b.id = "foco" + n; b.textContent = n;
@@ -174,7 +176,7 @@ function tocaChiste(n) { return cfg.humor === "siempre" || (cfg.humor === "ratos
 
 async function arrancar(antes = []) {
   if (!p || p.fin) return;
-  const m = ++marcha; corriendo = true; pintarPausa();
+  Musica.para(); const m = ++marcha; corriendo = true; pintarPausa();
   if (antes.length) { await Sonido.decir([...antes, 500]); if (m !== marcha) return; }
   while (m === marcha) {
     // Si nos cortaron a mitad de una bola, se vuelve a cantar esa antes de sacar otra
@@ -182,11 +184,12 @@ async function arrancar(antes = []) {
       if (p.i >= 90) { corriendo = false; pintarPausa(); await Sonido.decir([frase("ultima")]); return; }
       p.i++; p.dicha = false; p.chiste = eligeChiste(p.orden[p.i - 1]); guardarPartida();
       $("chiste").textContent = ""; pintar(true);
-      if (TEMA.nv && p.orden[p.i - 1] <= 12) { Musica.pon("campanada"); await new Promise(r => setTimeout(r, Sonido.musica ? 900 : 0)); } else await Sonido.bolita();
+      if (TEMA.nv && p.orden[p.i - 1] <= 12) { Musica.pon("campanada-bola"); await new Promise(r => setTimeout(r, Sonido.musica ? 1100 : 0)); } else await Sonido.bolita();
+      if (TEMA.nv && p.orden[p.i - 1] <= 12 && p.orden.slice(0, p.i).filter(x => x <= 12).length === 12) confeti(document.body);
       if (m !== marcha) return;
     }
     const n = p.orden[p.i - 1];
-    if (p.i < 90) Sonido.precargar(["n" + p.orden[p.i], "c" + p.orden[p.i], "h" + p.orden[p.i]].filter(k => k[0] !== "c" || p.orden[p.i] > 9));
+    if (p.i < 90) Sonido.precargar(["n" + p.orden[p.i], "c" + p.orden[p.i], ...(TEMA.nv ? [] : ["h" + p.orden[p.i]])].filter(k => k[0] !== "c" || p.orden[p.i] > 9));
     if (p.chiste === true) p.chiste = "h" + n; // partidas guardadas con la versión anterior
     $("chiste").textContent = textoChiste(p.chiste);
     if (!await Sonido.decir(locucion(n, p.chiste)) || m !== marcha) return;
@@ -374,16 +377,15 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && p)
 const UVAS = n => Array.from({ length: 12 }, (_, i) => `<i class="uva${i < n ? " comida" : ""}"></i>`).join("");
 function pintaUvas(salidos, n) { // cada número del 1 al 12 es una uva
   const q = salidos.filter(x => x <= 12).length;
-  $("uvas").innerHTML = UVAS(q); $("etqUvas").textContent = q === 12 ? "¡Todas las uvas!" : `Uvas: ${q} de 12`;
-  if (n <= 12) $("cifras").textContent = q === 12 ? "¡La última uva!" : "¡Uva!";
+  $("uvas").innerHTML = UVAS(q); $("etqUvas").textContent = q === 12 ? "¡Las doce uvas de la suerte!" : `Uvas de la suerte: ${q} de 12`;
+  if (n <= 12) $("cifras").textContent = q === 12 ? "¡La última uva!" : "¡Uva de la suerte!";
 }
 function paraCancion() { if ($("cancion").classList.contains("activo")) Musica.para(); }
 $("cancion").onclick = async () => {
   const b = $("cancion");
   if (b.classList.contains("activo")) return Musica.para();
-  if (!Sonido.musica) return avisar("La música está quitada en Ajustes.");
   Sonido.callar(); b.classList.add("activo"); b.textContent = "Parar la canción";
-  await Musica.pon("cancion"); b.classList.remove("activo"); b.textContent = "Poner la canción";
+  await Musica.pon("cancion", true); b.classList.remove("activo"); b.textContent = "Canción de Nochevieja";
 };
 let ensayo = 0;
 const aguja = (id, g) => $(id).setAttribute("transform", `rotate(${g})`);
@@ -413,7 +415,7 @@ if (TEMA.nv) {
     const h = new Date(), min = h.getMinutes();
     $("agujaM").setAttribute("transform", `rotate(${min * 6} 800 93)`); $("agujaH").setAttribute("transform", `rotate(${(h.getHours() % 12 + min / 60) * 30} 800 93)`);
     const d = Math.round((new Date(h.getFullYear(), 11, 31) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
-    $("cuentaAtras").textContent = d === 0 ? "¡Esta noche, uvas!" : d === 1 ? "Mañana, uvas." : d <= 31 ? `Faltan ${d} días para las uvas.` : "¡Feliz año nuevo!";
+    $("cuentaAtras").textContent = d === 0 ? "¡Esta noche, uvas!" : d === 1 ? "Mañana, uvas." : d <= 31 ? `Faltan ${d} días para las uvas.` : h.getMonth() === 0 ? "¡Feliz año nuevo!" : "";
   };
   reloj(); setInterval(reloj, 15000);
 }
