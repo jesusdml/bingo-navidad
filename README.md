@@ -28,7 +28,7 @@ Gratis, sin anuncios, sin registro y sin instalar nada.
 
 ## Edición Nochevieja
 
-Del 26 de diciembre al 1 de enero el bingo se viste de Nochevieja: Puerta del Sol con el reloj en hora, uvas en vez de bolas y propósitos de año nuevo poco fiables. Los números del 1 al 12 son las uvas de la suerte y salen con su campanada. También se pueden ensayar las doce uvas y poner una canción original.
+Del 27 de diciembre al 2 de enero el bingo se viste de Nochevieja: Puerta del Sol con el reloj en hora, uvas en vez de bolas y propósitos de año nuevo poco fiables. Los números del 1 al 12 son las uvas de la suerte y salen con su campanada. También se pueden ensayar las doce uvas y poner una canción original.
 
 La edición se cambia en Ajustes, o añadiendo `?tema=nochevieja` o `?tema=navidad` a la dirección.
 
